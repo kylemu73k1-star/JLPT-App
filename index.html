@@ -2580,6 +2580,29 @@ const GIST_FILENAME = "jlpt_journey_progress.json";
 
 function getGithubToken() { return localStorage.getItem(GIST_TOKEN_KEY) || ""; }
 
+// Fetch and parse the backup from a Gist. GitHub's API truncates file
+// content over ~1 MB (truncated: true), so fall back to the raw_url then.
+// Throws an Error with a user-readable message on failure.
+async function fetchGistPayload(gistId, token) {
+  const res = await fetch(`https://api.github.com/gists/${gistId}`, {
+    headers: { "Authorization": `token ${token}` }
+  });
+  if (res.status === 401) throw new Error("GitHub rejected the token. Save a new token with gist scope.");
+  if (res.status === 404) throw new Error("Gist not found. Check the Gist ID and that the token has gist scope.");
+  if (!res.ok) throw new Error(`GitHub error ${res.status}. Try again later.`);
+  const data = await res.json();
+  const file = data.files?.[GIST_FILENAME];
+  if (!file) throw new Error(`This gist has no ${GIST_FILENAME} file.`);
+  let content = file.content;
+  if (file.truncated || !content) {
+    const raw = await fetch(file.raw_url);
+    if (!raw.ok) throw new Error("Could not download the full backup file.");
+    content = await raw.text();
+  }
+  try { return JSON.parse(content); }
+  catch { throw new Error("Backup file is damaged and could not be read."); }
+}
+
 function setGistStatus(msg, ok) {
   const el = document.getElementById("gist-status");
   if (!el) return;
@@ -2630,13 +2653,7 @@ async function gistRestore() {
   if (!confirm("Restore progress from GitHub? This will overwrite your current local progress.")) return;
   setGistStatus("Restoring...", null);
   try {
-    const res = await fetch(`https://api.github.com/gists/${existingId}`, {
-      headers: { "Authorization": `token ${token}` }
-    });
-    const data = await res.json();
-    const content = data.files?.[GIST_FILENAME]?.content;
-    if (!content) { setGistStatus("✗ Could not read backup file.", false); return; }
-    const payload = JSON.parse(content);
+    const payload = await fetchGistPayload(existingId, token);
     if (payload.progress) localStorage.setItem(STORAGE_KEY, JSON.stringify(payload.progress));
     if (payload.vocab) localStorage.setItem(VOCAB_KEY, JSON.stringify(payload.vocab));
     if (payload.example_sentences) localStorage.setItem(EXAMPLE_CACHE_KEY, JSON.stringify(payload.example_sentences));
@@ -2648,7 +2665,7 @@ async function gistRestore() {
     setGistStatus(`✓ Restored from ${new Date(payload.saved_at).toLocaleString()}`, true);
     setTimeout(() => { showScreen("home-screen"); renderHome(); }, 1200);
   } catch (e) {
-    setGistStatus("✗ Restore failed — check your token.", false);
+    setGistStatus("✗ Restore failed: " + (e.message || "network error."), false);
   }
 }
 
@@ -3056,13 +3073,8 @@ document.addEventListener("DOMContentLoaded", async () => {
   const gistId = localStorage.getItem(GIST_ID_KEY);
   if (token && gistId) {
     try {
-      const res = await fetch(`https://api.github.com/gists/${gistId}`, {
-        headers: { "Authorization": `token ${token}` }
-      });
-      const data = await res.json();
-      const content = data.files?.[GIST_FILENAME]?.content;
-      if (content) {
-        const payload = JSON.parse(content);
+      const payload = await fetchGistPayload(gistId, token);
+      {
         const savedAt = new Date(payload.saved_at);
         const localProgress = loadProgress();
         const hasLocalData = Object.keys(localProgress).length > 0;
