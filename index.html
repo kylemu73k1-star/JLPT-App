@@ -305,6 +305,9 @@
   .phrases-progress { font-size: 12px; color: var(--text2); display: flex; justify-content: space-between; margin-bottom: 0.5rem; }
   .phrases-progress-bar { height: 4px; background: var(--bg3); border-radius: 2px; margin-bottom: 1rem; }
   .phrases-progress-fill { height: 100%; background: var(--text-info); border-radius: 2px; transition: width 0.3s; }
+  #toast { position: fixed; left: 50%; bottom: 24px; transform: translateX(-50%) translateY(20px); max-width: 90vw; padding: 12px 18px; border-radius: 10px; font-size: 15px; font-weight: 500; color: #fff; background: #2f6b12; box-shadow: 0 4px 16px rgba(0,0,0,0.3); opacity: 0; pointer-events: none; transition: opacity 0.2s, transform 0.2s; z-index: 9999; text-align: center; }
+  #toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+  #toast.err { background: #8a2222; }
 </style>
 </head>
 <body>
@@ -2560,6 +2563,10 @@ document.getElementById("save-api-key-btn").onclick = () => {
     document.getElementById("api-key-status").textContent = "✓ API key saved!";
     document.getElementById("api-key-status").style.color = "var(--text-success)";
     document.getElementById("api-notice").style.display = "none";
+    document.getElementById("api-key-input").value = "••••••••••••••••";
+    showToast("✓ API key saved");
+  } else {
+    showToast(val ? "Already saved. Paste a new key to replace it." : "Paste your API key first.", false);
   }
 };
 document.getElementById("settings-reset-btn").onclick = () => {
@@ -2603,7 +2610,20 @@ async function fetchGistPayload(gistId, token) {
   catch { throw new Error("Backup file is damaged and could not be read."); }
 }
 
+// Pop-up confirmation so every Settings action visibly responds.
+let toastTimer;
+function showToast(msg, ok = true) {
+  let t = document.getElementById("toast");
+  if (!t) { t = document.createElement("div"); t.id = "toast"; document.body.appendChild(t); }
+  t.textContent = msg;
+  t.classList.toggle("err", !ok);
+  t.classList.add("show");
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => t.classList.remove("show"), 2500);
+}
+
 function setGistStatus(msg, ok) {
+  if (ok !== null) showToast(msg, ok);
   const el = document.getElementById("gist-status");
   if (!el) return;
   el.textContent = msg;
@@ -2681,6 +2701,10 @@ document.getElementById("save-github-token-btn").onclick = () => {
     localStorage.setItem(GIST_TOKEN_KEY, val);
     document.getElementById("github-token-status").textContent = "✓ Token saved!";
     document.getElementById("github-token-status").style.color = "var(--text-success)";
+    document.getElementById("github-token-input").value = "••••••••••••••••";
+    showToast("✓ GitHub token saved");
+  } else {
+    showToast(val ? "Already saved. Paste a new token to replace it." : "Paste your token first.", false);
   }
 };
 document.getElementById("save-gist-id-btn").onclick = () => {
@@ -2688,6 +2712,8 @@ document.getElementById("save-gist-id-btn").onclick = () => {
   if (val) {
     localStorage.setItem(GIST_ID_KEY, val);
     setGistStatus("✓ Gist ID linked — tap Restore to pull your progress.", true);
+  } else {
+    setGistStatus("Paste your Gist ID first.", false);
   }
 };
 document.getElementById("gist-backup-btn").onclick = gistBackup;
