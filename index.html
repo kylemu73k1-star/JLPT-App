@@ -2202,9 +2202,33 @@ Object.keys(THEME_CLUSTERS).forEach(cluster => {
   THEME_CLUSTERS[cluster].forEach(jp => { JP_TO_CLUSTER[jp] = cluster; });
 });
 
+// One scene per batch: take the next not-yet-introduced word, then only more
+// words from that same scene (in deck order). A scene with fewer words left than
+// the daily amount gives a short day rather than mixing in another scene.
+function pickSceneBatch(notYetIntroduced, allowed) {
+  if (!notYetIntroduced.length || allowed <= 0) return [];
+  const scene = notYetIntroduced[0].scene;
+  if (!scene) return notYetIntroduced.slice(0, allowed);
+  return notYetIntroduced.filter(w => w.scene === scene).slice(0, allowed);
+}
+
+const PLAN_VERSION = 2; // bump when the deck order changes
 function getOrCreateDailyPlan(level) {
   const key = "__plan__" + level + "__" + todayStr;
-  if (progress[key]) return progress[key];
+  const old = progress[key];
+  if (old && old.v === PLAN_VERSION) return old;
+  if (old) {
+    // Today's batch was picked by an older deck order. Un-pick any of its words
+    // not yet answered correctly (they come back later with their own scene);
+    // ones with correct answers stay and keep learning.
+    const words = vocabData[level] || BUILT_IN[level] || [];
+    (old.newToday || []).forEach(jp => {
+      const k = level + ":" + jp;
+      const wp = progress[k];
+      if (wp && !(wp.correct > 0)) delete progress[k];
+    });
+    delete progress[key];
+  }
 
   const words = vocabData[level] || BUILT_IN[level] || [];
   const notYetIntroduced = words.filter(w => !isIntroduced(level, w));
@@ -2214,26 +2238,7 @@ function getOrCreateDailyPlan(level) {
   const room = Math.max(0, LEARNING_CAP - currentLearning);
   const allowed = Math.min(getNewPerDay(), room);
 
-  // If the next word in frequency order belongs to a known theme cluster,
-  // pull the REST of that not-yet-introduced cluster in together instead of
-  // scattering it across multiple days (e.g. Monday today, Thursday next week)
-  let toIntroduce = [];
-  if (allowed > 0 && notYetIntroduced.length > 0) {
-    const firstWord = notYetIntroduced[0];
-    const clusterName = JP_TO_CLUSTER[firstWord.jp];
-    if (clusterName) {
-      const clusterJpSet = new Set(THEME_CLUSTERS[clusterName]);
-      const clusterWords = notYetIntroduced.filter(w => clusterJpSet.has(w.jp));
-      toIntroduce = clusterWords.slice(0, allowed);
-      if (toIntroduce.length < allowed) {
-        const chosenSet = new Set(toIntroduce.map(w => w.jp));
-        const rest = notYetIntroduced.filter(w => !chosenSet.has(w.jp));
-        toIntroduce = toIntroduce.concat(rest.slice(0, allowed - toIntroduce.length));
-      }
-    } else {
-      toIntroduce = notYetIntroduced.slice(0, allowed);
-    }
-  }
+  const toIntroduce = allowed > 0 ? pickSceneBatch(notYetIntroduced, allowed) : [];
 
   // New words enter learning phase — no SRS scheduling until graduation at mastery
   toIntroduce.forEach(w => {
@@ -2245,7 +2250,7 @@ function getOrCreateDailyPlan(level) {
     setWP(level, w, wp);
   });
 
-  progress[key] = { newToday: toIntroduce.map(w => w.jp), date: todayStr, capped: allowed < getNewPerDay() };
+  progress[key] = { v: PLAN_VERSION, newToday: toIntroduce.map(w => w.jp), date: todayStr, capped: allowed < getNewPerDay() };
   saveProgress();
   return progress[key];
 }
@@ -3159,24 +3164,8 @@ function introduceMoreWords() {
   }
   const allowed = Math.min(getNewPerDay(), room);
 
-  // Same thematic grouping as the daily auto-introduction
-  let toIntroduce = [];
-  if (notYetIntroduced.length > 0) {
-    const firstWord = notYetIntroduced[0];
-    const clusterName = JP_TO_CLUSTER[firstWord.jp];
-    if (clusterName) {
-      const clusterJpSet = new Set(THEME_CLUSTERS[clusterName]);
-      const clusterWords = notYetIntroduced.filter(w => clusterJpSet.has(w.jp));
-      toIntroduce = clusterWords.slice(0, allowed);
-      if (toIntroduce.length < allowed) {
-        const chosenSet = new Set(toIntroduce.map(w => w.jp));
-        const rest = notYetIntroduced.filter(w => !chosenSet.has(w.jp));
-        toIntroduce = toIntroduce.concat(rest.slice(0, allowed - toIntroduce.length));
-      }
-    } else {
-      toIntroduce = notYetIntroduced.slice(0, allowed);
-    }
-  }
+  // Same one-scene-per-batch rule as the daily auto-introduction
+  const toIntroduce = pickSceneBatch(notYetIntroduced, allowed);
 
   toIntroduce.forEach(w => {
     const wp = getWP(currentLevel, w);
