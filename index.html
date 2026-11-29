@@ -1369,11 +1369,19 @@ let sessionCorrect = 0;
 let sessionWrong = 0;
 let sessionStreak = 0;
 let sessionWordsSet = new Set();
-// MASSED REPETITION: a word introduced today comes back a few cards later
-// until it has NEW_WORD_REPS correct answers this session, instead of
-// waiting behind every review. Dots still count normally toward mastery (10).
-const NEW_WORD_REPS = 3;
-let sessionReps = {};
+// MASSED REPETITION: words introduced today stay in a block at the front of
+// the session and keep cycling until they reach mastery (10 correct), then
+// graduate into SRS as normal. Reviews come after the block.
+function isNewToday(word) {
+  const wp = getWP(currentLevel, word);
+  return wp.introduced === todayStr && (wp.correct || 0) < MASTERY_NEEDED;
+}
+function requeueInNewBlock(word) {
+  let last = -1;
+  quizQueue.forEach((w, i) => { if (w.jp !== word.jp && isNewToday(w)) last = i; });
+  // Go to the end of the new-word block, but never straight back (2+ cards gap if possible)
+  quizQueue.splice(Math.min(Math.max(last + 1, 2), quizQueue.length), 0, word);
+}
 function requeueSoon(word) {
   const gap = 3 + Math.floor(Math.random() * 3); // 3-5 cards later
   quizQueue.splice(Math.min(gap, quizQueue.length), 0, word);
@@ -1757,7 +1765,7 @@ async function startQuiz() {
   sessionCorrect = 0;
   sessionWrong = 0;
   sessionStreak = 0;
-  sessionWordsSet = new Set(); sessionReps = {};
+  sessionWordsSet = new Set();
   sessionLeeches = new Set(); // FIX 5
 
   if (!vocabData[currentLevel]) {
@@ -1800,7 +1808,7 @@ async function startMasteredReview() {
   sessionCorrect = 0;
   sessionWrong = 0;
   sessionStreak = 0;
-  sessionWordsSet = new Set(); sessionReps = {};
+  sessionWordsSet = new Set();
   sessionLeeches = new Set();
   bonusReviewActive = true;
 
@@ -2101,10 +2109,9 @@ function recordResult(correct) {
       wp.nextReview = addDays(todayStr, SRS_INTERVALS[wp.srsLevel]);
     }
     // If still in learning phase — no SRS scheduling, word returns next session via isDueToday
-    // MASSED REPETITION: today's new words come back soon within this session
+    // MASSED REPETITION: today's new words keep cycling at the front until mastered
     if (wasLearning && wp.correct < MASTERY_NEEDED && wp.introduced === todayStr && !bonusReviewActive) {
-      sessionReps[currentWord.jp] = (sessionReps[currentWord.jp] || 0) + 1;
-      if (sessionReps[currentWord.jp] < NEW_WORD_REPS) requeueSoon(currentWord);
+      requeueInNewBlock(currentWord);
     }
 
   } else {
@@ -2112,7 +2119,9 @@ function recordResult(correct) {
     wp.totalWrong = (wp.totalWrong || 0) + 1;
     sessionStreak = 0;
     sessionWrong++;
-    requeueSoon(currentWord); // wrong: try again 3-5 cards later, not after every review
+    // wrong: try again soon, not after every review
+    if (wp.introduced === todayStr && !isMastered(currentLevel, currentWord) && !bonusReviewActive) requeueInNewBlock(currentWord);
+    else requeueSoon(currentWord);
     updateQueueLabel();
 
     if (isMastered(currentLevel, currentWord)) {
@@ -2468,13 +2477,13 @@ document.getElementById("summary-home-btn").onclick = () => { gistAutoBackup(); 
 document.getElementById("summary-more-btn").onclick = () => {
   showScreen("quiz-screen");
   sessionCorrect = 0; sessionWrong = 0; sessionStreak = 0;
-  sessionWordsSet = new Set(); sessionReps = {}; sessionLeeches = new Set();
+  sessionWordsSet = new Set(); sessionLeeches = new Set();
   introduceMoreWords();
 };
 document.getElementById("summary-continue-btn").onclick = () => {
   showScreen("quiz-screen");
   sessionCorrect = 0; sessionWrong = 0; sessionStreak = 0;
-  sessionWordsSet = new Set(); sessionReps = {}; sessionLeeches = new Set();
+  sessionWordsSet = new Set(); sessionLeeches = new Set();
   quizQueue = buildDailyQueue(currentLevel);
   updateQueueLabel();
   nextWord();
