@@ -100,8 +100,8 @@
 
   /* quiz card */
   .quiz-card { background: var(--bg); border: 0.5px solid var(--border); border-radius: var(--radius-lg); padding: 2rem 1.5rem; text-align: center; margin-bottom: 1rem; min-height: 165px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 0.5rem; }
-  .word-jp { font-size: 48px; line-height: 1.2; }
-  .word-kana { font-size: 16px; color: var(--text2); display: none; }
+  .word-jp { font-size: 52px; line-height: 1.2; overflow-wrap: anywhere; }
+  .word-kana { font-size: 26px; color: var(--text2); display: none; }
   .word-romaji { font-size: 13px; color: var(--text3); display: none; letter-spacing: 0.03em; }
   .word-type { font-size: 12px; padding: 3px 9px; border-radius: 99px; background: var(--bg2); color: var(--text2); }
   .mastery-dots { display: flex; gap: 5px; margin-top: 4px; }
@@ -114,8 +114,8 @@
   /* ANTI-CHEAT: intro card — full word reveal on first viewing */
   .intro-card { background: var(--bg-info); border: 1.5px solid var(--border-info); border-radius: var(--radius-lg); padding: 1.75rem 1.5rem; text-align: center; margin-bottom: 1rem; display: flex; flex-direction: column; align-items: center; gap: 0.6rem; }
   .intro-label { font-size: 11px; text-transform: uppercase; letter-spacing: 0.08em; color: var(--text-info); font-weight: 600; }
-  .intro-jp { font-size: 52px; line-height: 1.2; color: var(--text); }
-  .intro-kana { font-size: 20px; color: var(--text2); }
+  .intro-jp { font-size: 56px; line-height: 1.2; color: var(--text); overflow-wrap: anywhere; }
+  .intro-kana { font-size: 28px; color: var(--text2); }
   .intro-en { font-size: 18px; font-weight: 500; color: var(--text-info); }
   .intro-type { font-size: 12px; padding: 3px 9px; border-radius: 99px; background: var(--bg2); color: var(--text2); }
   /* Mode indicator pill shown during forced type-in */
@@ -126,6 +126,9 @@
   .choices { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 0.75rem; }
   .choice { padding: 12px; border: 0.5px solid var(--border2); border-radius: var(--radius); cursor: pointer; font-size: 14px; background: transparent; color: var(--text); text-align: left; transition: all 0.15s; font-family: inherit; }
   .choice:hover { background: var(--bg2); }
+  /* Japanese answer buttons: big enough to tell ぬ/め, わ/ね, る/ろ apart on a phone */
+  .choice.jp { font-size: 24px; text-align: center; line-height: 1.3; overflow-wrap: anywhere; }
+  .choice.jp .sub { display: block; font-size: 18px; color: var(--text2); margin-top: 2px; }
   .choice.correct { background: var(--bg-success); border-color: var(--border-success); color: var(--text-success); }
   .choice.wrong { background: var(--bg-danger); border-color: var(--border-danger); color: var(--text-danger); }
 
@@ -391,13 +394,13 @@
         <div id="intro-example" style="display:none;width:100%;margin-top:0.25rem;padding:10px 14px;background:rgba(0,0,0,0.04);border-radius:8px;text-align:center;">
           <div id="intro-example-casual" style="margin-bottom:8px;">
             <div style="font-size:11px;color:var(--text3);margin-bottom:2px;">🗣️ Casual</div>
-            <div id="intro-example-jp1" style="font-size:18px;line-height:1.6;margin-bottom:2px;"></div>
+            <div id="intro-example-jp1" style="font-size:22px;line-height:1.6;margin-bottom:2px;"></div>
             <div id="intro-example-romaji1" style="font-size:12px;color:var(--text3);margin-bottom:2px;"></div>
             <div id="intro-example-en1" style="font-size:13px;color:var(--text2);"></div>
           </div>
           <div id="intro-example-polite">
             <div style="font-size:11px;color:var(--text3);margin-bottom:2px;">🎩 Polite</div>
-            <div id="intro-example-jp2" style="font-size:18px;line-height:1.6;margin-bottom:2px;"></div>
+            <div id="intro-example-jp2" style="font-size:22px;line-height:1.6;margin-bottom:2px;"></div>
             <div id="intro-example-romaji2" style="font-size:12px;color:var(--text3);margin-bottom:2px;"></div>
             <div id="intro-example-en2" style="font-size:13px;color:var(--text2);"></div>
           </div>
@@ -2699,10 +2702,10 @@ function renderInput() {
     const choices = [...distractors, {jp: currentWord.jp, r: currentWord.r}].sort(() => Math.random() - 0.5);
     choices.forEach(ch => {
       const btn = document.createElement("button");
-      btn.className = "choice";
+      btn.className = "choice jp";
       if (!kanaOnly && ch.jp !== ch.r) {
         // Kanji ON: show kanji with kana underneath for passive exposure
-        btn.innerHTML = `<span style="font-size:18px">${ch.jp}</span><br><span style="font-size:12px;color:var(--text3)">${ch.r}</span>`;
+        btn.innerHTML = `<span>${ch.jp}</span><span class="sub">${ch.r}</span>`;
       } else {
         btn.textContent = ch.r;
       }
