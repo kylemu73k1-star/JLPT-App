@@ -599,7 +599,7 @@ const BUILT_IN = {
     {jp:"あなた",r:"あなた",romaji:"anata",en:"you",type:"noun",cat:"people_pronouns",scene:"meeting"},
     {jp:"名前",r:"なまえ",romaji:"namae",en:"name",type:"noun",cat:"misc_nouns",scene:"meeting"},
     {jp:"どうぞよろしく",r:"どうぞよろしく",romaji:"doozo yoroshiku",en:"pleased to meet you",type:"phrase",cat:"people_pronouns",scene:"meeting"},
-    {jp:"よろしく",r:"よろしく",romaji:"yoroshiku",en:"nice to meet you / regards",type:"phrase",cat:"people_pronouns",scene:"meeting"},
+    {jp:"よろしく",r:"よろしく",romaji:"yoroshiku",en:"regards / please treat me well",type:"phrase",cat:"people_pronouns",scene:"meeting"},
     {jp:"はい",r:"はい",romaji:"hai",en:"yes",type:"phrase",cat:"greetings_phrases",scene:"meeting"},
     {jp:"いいえ",r:"いいえ",romaji:"iie",en:"no",type:"phrase",cat:"greetings_phrases",scene:"meeting"},
     {jp:"ええ",r:"ええ",romaji:"ee",en:"yes (casual)",type:"phrase",cat:"greetings_phrases",scene:"meeting"},
@@ -628,11 +628,11 @@ const BUILT_IN = {
     {jp:"火曜日",r:"かようび",romaji:"kayoubi",en:"Tuesday",type:"noun",cat:"days_months_time",scene:"days_time"},
     {jp:"朝",r:"あさ",romaji:"asa",en:"morning",type:"noun",cat:"days_months_time",scene:"days_time"},
     {jp:"昼",r:"ひる",romaji:"hiru",en:"noon / daytime",type:"noun",cat:"misc_nouns",scene:"days_time"},
-    {jp:"晩",r:"ばん",romaji:"ban",en:"evening",type:"noun",cat:"days_months_time",scene:"days_time"},
+    {jp:"晩",r:"ばん",romaji:"ban",en:"evening / night",type:"noun",cat:"days_months_time",scene:"days_time"},
     {jp:"水曜日",r:"すいようび",romaji:"suiyoubi",en:"Wednesday",type:"noun",cat:"days_months_time",scene:"days_time"},
     {jp:"木曜日",r:"もくようび",romaji:"mokuyoubi",en:"Thursday",type:"noun",cat:"days_months_time",scene:"days_time"},
     {jp:"夜",r:"よる",romaji:"yoru",en:"night",type:"noun",cat:"days_months_time",scene:"days_time"},
-    {jp:"夕方",r:"ゆうがた",romaji:"yuugata",en:"evening",type:"noun",cat:"days_months_time",scene:"days_time"},
+    {jp:"夕方",r:"ゆうがた",romaji:"yuugata",en:"early evening / dusk",type:"noun",cat:"days_months_time",scene:"days_time"},
     {jp:"午前",r:"ごぜん",romaji:"gozen",en:"AM / morning",type:"noun",cat:"days_months_time",scene:"days_time"},
     {jp:"起きる",r:"おきる",romaji:"okiru",en:"to wake up",type:"verb",cat:"direction_location",scene:"daily"},
     {jp:"寝る",r:"ねる",romaji:"neru",en:"to sleep",type:"verb",cat:"verbs_action",scene:"daily"},
@@ -691,20 +691,19 @@ const BUILT_IN = {
     {jp:"両親",r:"りょうしん",romaji:"ryooshin",en:"parents",type:"noun",cat:"misc_nouns",scene:"family"},
     {jp:"兄",r:"あに",romaji:"ani",en:"(my) older brother",type:"noun",cat:"family",scene:"family"},
     {jp:"姉",r:"あね",romaji:"ane",en:"(my) older sister",type:"noun",cat:"family",scene:"family"},
-    {jp:"子",r:"こ",romaji:"ko",en:"child",type:"noun",cat:"family",scene:"family"},
     {jp:"子供",r:"こども",romaji:"kodomo",en:"child",type:"noun",cat:"family",scene:"family"},
     {jp:"大人",r:"おとな",romaji:"otona",en:"adult",type:"noun",cat:"people_pronouns",scene:"family"},
     {jp:"家",r:"いえ",romaji:"ie",en:"house / home",type:"noun",cat:"house_home",scene:"home"},
     {jp:"部屋",r:"へや",romaji:"heya",en:"room",type:"noun",cat:"house_home",scene:"home"},
     {jp:"台所",r:"だいどころ",romaji:"daidokoro",en:"kitchen",type:"noun",cat:"house_home",scene:"home"},
     {jp:"トイレ",r:"トイレ",romaji:"toire",en:"toilet / bathroom",type:"noun",cat:"house_home",scene:"home"},
-    {jp:"お手洗い",r:"おてあらい",romaji:"otearai",en:"toilet / restroom",type:"noun",cat:"house_home",scene:"home"},
-    {jp:"玄関",r:"げんかん",romaji:"genkan",en:"entrance / front door",type:"noun",cat:"house_home",scene:"home"},
+    {jp:"お手洗い",r:"おてあらい",romaji:"otearai",en:"restroom (polite)",type:"noun",cat:"house_home",scene:"home"},
+    {jp:"玄関",r:"げんかん",romaji:"genkan",en:"front door / entryway",type:"noun",cat:"house_home",scene:"home"},
     {jp:"入口",r:"いりぐち",romaji:"iriguchi",en:"entrance",type:"noun",cat:"house_home",scene:"home"},
     {jp:"窓",r:"まど",romaji:"mado",en:"window",type:"noun",cat:"house_home",scene:"home"},
     {jp:"ドア",r:"ドア",romaji:"doa",en:"door",type:"noun",cat:"house_home",scene:"home"},
     {jp:"机",r:"つくえ",romaji:"tsukue",en:"desk",type:"noun",cat:"house_home",scene:"home"},
-    {jp:"どのくらい",r:"どのくらい",romaji:"donokurai",en:"how much / how long",type:"adv",cat:"question_words",scene:"getting_around"},
+    {jp:"どのくらい",r:"どのくらい",romaji:"donokurai",en:"how long / how far",type:"adv",cat:"question_words",scene:"getting_around"},
     {jp:"速い",r:"はやい",romaji:"hayai",en:"fast / quick",type:"adj",cat:"size_shape_quality",scene:"getting_around"},
     {jp:"駅",r:"えき",romaji:"eki",en:"station",type:"noun",cat:"places",scene:"getting_around"},
     {jp:"電車",r:"でんしゃ",romaji:"densha",en:"train",type:"noun",cat:"transport",scene:"getting_around"},
@@ -2091,7 +2090,7 @@ function getCardMode(level, word) {
 // ── Storage ───────────────────────────────────────────────────────────────────
 // Duplicate N5 cards merged into one card per word (Nov 2026). If an old
 // duplicate has progress, carry it over to the card that was kept.
-const MERGED_WORDS = {"わたし":"私","くる":"来る","いく":"行く","よい":"いい","良い":"いい","わたしたち":"私たち","だれ":"誰","ごはん":"ご飯","伯母さん":"叔母さん","伯父":"叔父","かれ":"彼","かのじょ":"彼女","みんな":"皆","なに":"何","綺麗":"きれい","多分":"たぶん","初めまして":"はじめまして"};
+const MERGED_WORDS = {"わたし":"私","くる":"来る","いく":"行く","よい":"いい","良い":"いい","わたしたち":"私たち","だれ":"誰","ごはん":"ご飯","伯母さん":"叔母さん","伯父":"叔父","かれ":"彼","かのじょ":"彼女","みんな":"皆","なに":"何","綺麗":"きれい","多分":"たぶん","初めまして":"はじめまして","子":"子供"};
 function migrateProgress(p) {
   Object.entries(MERGED_WORDS).forEach(([oldJp, keptJp]) => {
     const oldKey = "N5:" + oldJp, keptKey = "N5:" + keptJp;
@@ -2194,14 +2193,10 @@ function addDays(dateStr, n) {
 // ── Daily new word introduction ───────────────────────────────────────────────
 // THEMATIC GROUPING: known word clusters that make more sense learned together
 // than scattered across separate days by raw frequency order (e.g. days of the week)
-const THEME_CLUSTERS = {
-  days_of_week: ["月曜日","火曜日","水曜日","木曜日","金曜日","土曜日","日曜日"],
-  colors: ["赤","青","黄色","黒","白","赤い","青い","黄色い","黒い","白い"],
-  family: ["お父さん","お母さん","家族","両親","伯父","叔父","お兄さん","お姉さん","おばあさん"],
-  numbers: ["一","二","三","四","五","六","七","八","九","十"],
-  seasons: ["春","夏","秋","冬"],
-  body_parts: ["目","口","手","足","頭","耳","鼻","歯","髪","顔","首","肩","腕","指"]
-};
+// Scene-ordered decks (Nov 2026) replace hand-made clusters: the deck order
+// itself keeps scenes together and spreads look-alike lists. Left empty so the
+// cluster pull below never reorders the deck.
+const THEME_CLUSTERS = {};
 const JP_TO_CLUSTER = {};
 Object.keys(THEME_CLUSTERS).forEach(cluster => {
   THEME_CLUSTERS[cluster].forEach(jp => { JP_TO_CLUSTER[jp] = cluster; });
