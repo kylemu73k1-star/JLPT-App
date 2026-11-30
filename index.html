@@ -204,6 +204,16 @@
   .sentence-jp { font-size: 22px; line-height: 1.6; letter-spacing: 0.03em; margin-bottom: 4px; }
   .sentence-romaji { font-size: 13px; color: var(--text3); margin-bottom: 4px; }
   .sentence-en { font-size: 14px; color: var(--text2); margin-bottom: 6px; }
+  /* word-by-word breakdown under intro example sentences */
+  .ex-chunks { display:flex; flex-wrap:wrap; justify-content:center; align-items:flex-start; gap:2px 6px; margin-bottom:4px; }
+  .ex-chunk { display:flex; flex-direction:column; align-items:center; padding:2px 4px; border-radius:6px; }
+  .ex-chunk .ex-jp { font-size:22px; line-height:1.4; }
+  .ex-chunk .ex-en { font-size:11px; line-height:1.25; color:var(--text2); max-width:10em; text-align:center; word-break:keep-all; }
+  .ex-chunk.ex-target { background:var(--bg-success); }
+  .ex-chunk.ex-target .ex-jp, .ex-chunk.ex-target .ex-en { color:var(--text-success); font-weight:600; }
+  .ex-chunk.ex-particle .ex-jp { color:var(--text2); }
+  .ex-chunk.ex-particle .ex-en { color:var(--text3); font-style:italic; }
+  .ex-chunk.ex-punct { padding:2px 0; }
   .sentence-speak { background: none; border: none; font-size: 18px; cursor: pointer; padding: 2px 6px; }
 
   /* lessons */
@@ -3671,6 +3681,7 @@ function showExampleSentence(level, word) {
 
   const cacheKey = level + ":" + word.jp;
   const cache = getExampleCache();
+  let upgrading = false;
 
   if (cache[cacheKey]) {
     const ex = cache[cacheKey];
@@ -3678,13 +3689,18 @@ function showExampleSentence(level, word) {
     if (ex.casual && ex.polite) {
       renderExamplePair(ex);
       el.style.display = "block";
-      return;
+      if (ex.bd || hasBreakdown(ex)) return; // bd = already made with the breakdown prompt
+      // Cached before word-by-word breakdowns existed: keep showing it, fetch a new pair with breakdowns
+      upgrading = true;
     }
-    // Old single-sentence format — delete and regenerate
-    delete cache[cacheKey];
-    setExampleCache(cache);
+    else {
+      // Old single-sentence format — delete and regenerate
+      delete cache[cacheKey];
+      setExampleCache(cache);
+    }
   }
 
+  if (!upgrading) {
   // Show loading state
   document.getElementById("intro-example-jp1").textContent = "...";
   document.getElementById("intro-example-romaji1").textContent = "";
@@ -3693,10 +3709,11 @@ function showExampleSentence(level, word) {
   document.getElementById("intro-example-romaji2").textContent = "";
   document.getElementById("intro-example-en2").textContent = "";
   el.style.display = "block";
+  }
 
   const key = getApiKey();
   if (!key) {
-    el.style.display = "none";
+    if (!upgrading) el.style.display = "none";
     return;
   }
 
@@ -3714,7 +3731,7 @@ function showExampleSentence(level, word) {
     headers: { "Content-Type": "application/json", "x-api-key": key, "anthropic-version": "2023-06-01", "anthropic-dangerous-direct-browser-access": "true" },
     body: JSON.stringify({
       model: "claude-haiku-4-5-20251001",
-      max_tokens: 400,
+      max_tokens: 1200,
       system: `You generate TWO simple Japanese example sentences for a vocabulary word — one casual and one polite. Rules:
 - JLPT N5 level grammar only
 - ALL Japanese in hiragana only — NO kanji
@@ -3722,8 +3739,15 @@ function showExampleSentence(level, word) {
 - Both sentences should use the SAME meaning/context, just different formality
 - Make them conversational and natural, like something friends would say while chatting or gaming
 - Apart from the target word, use ONLY words from the ALLOWED WORDS list, plus particles, です/ます/だ and basic verb/adjective endings. If a natural sentence needs another word, choose a different sentence.
+- Also break each sentence into "parts" (chunks) in order, so a beginner can see which Japanese piece means which English word. Joined together, the parts must spell the jp sentence exactly.
+  - Each part: {"t":"japanese chunk","en":"short English gloss","k":"t" | "w" | "p"}
+  - k "t" = the chunk containing the target word (even if conjugated). k "p" = particle or small grammar piece (は が を に で へ と も の か よ ね から まで). k "w" = any other word.
+  - Keep a conjugated verb/adjective as ONE chunk with its ending, and gloss it with its dictionary form, e.g. {"t":"あそびましょう","en":"let's play (あそぶ)","k":"w"}
+  - Keep set phrases as ONE chunk and show what they are built from, e.g. {"t":"あとで","en":"later (あと + で)","k":"w"}
+  - Gloss particles by their job, 1-4 words: は "topic", が "subject", を "object", に "to / at (time)", で "at / by / with", へ "toward", と "and / with", も "also", の "'s / of", か "? (question)", よ "! (telling you)", ね "right? (agree)"
+  - Put final punctuation (。！？) as its own part with "en":""
 - Respond with ONLY a JSON object, no other text:
-{"casual":{"jp":"hiragana","romaji":"romaji","en":"English"},"polite":{"jp":"hiragana","romaji":"romaji","en":"English"}}`,
+{"casual":{"jp":"hiragana","romaji":"romaji","en":"English","parts":[{"t":"","en":"","k":""}]},"polite":{"jp":"hiragana","romaji":"romaji","en":"English","parts":[{"t":"","en":"","k":""}]}}`,
       messages: [{ role: "user", content: `Word: ${word.jp} (${word.r}) — meaning: ${word.en} — type: ${word.type || "word"}\nALLOWED WORDS: ${allowed}` }]
     })
   }).then(r => r.json()).then(data => {
@@ -3732,6 +3756,9 @@ function showExampleSentence(level, word) {
       const cleaned = text.replace(/```json|```/g, "").trim();
       const ex = JSON.parse(cleaned);
       if (ex.casual && ex.polite && ex.casual.jp && ex.polite.jp) {
+        // Drop any breakdown that doesn't spell the sentence exactly (the sentence still shows, unsplit)
+        [ex.casual, ex.polite].forEach(s => { if (!validParts(s)) delete s.parts; });
+        ex.bd = 1;
         cache[cacheKey] = ex;
         setExampleCache(cache);
         if (currentWord && currentWord.jp === word.jp) {
@@ -3739,16 +3766,56 @@ function showExampleSentence(level, word) {
         }
       }
     } catch (e) {
-      el.style.display = "none";
+      if (!upgrading) el.style.display = "none";
     }
-  }).catch(() => { el.style.display = "none"; });
+  }).catch(() => { if (!upgrading) el.style.display = "none"; });
+}
+
+function stripForCompare(str) {
+  return String(str || "").replace(/[\s。、！？!?.,「」・〜~ー]/g, "");
+}
+function validParts(sent) {
+  if (!Array.isArray(sent.parts) || sent.parts.length === 0) return false;
+  if (!sent.parts.every(p => p && typeof p.t === "string")) return false;
+  return stripForCompare(sent.parts.map(p => p.t).join("")) === stripForCompare(sent.jp);
+}
+function hasBreakdown(ex) {
+  return validParts(ex.casual) && validParts(ex.polite);
+}
+
+// Sentence shown as chunks, each with its English underneath. New word = green, particles = grey.
+function renderSentenceChunks(el, sent) {
+  el.innerHTML = "";
+  if (!validParts(sent)) {
+    el.textContent = sent.jp;
+    return;
+  }
+  const row = document.createElement("div");
+  row.className = "ex-chunks";
+  sent.parts.forEach(p => {
+    const isPunct = stripForCompare(p.t) === "";
+    const c = document.createElement("div");
+    c.className = "ex-chunk" + (isPunct ? " ex-punct" : p.k === "t" ? " ex-target" : p.k === "p" ? " ex-particle" : "");
+    const j = document.createElement("span");
+    j.className = "ex-jp";
+    j.textContent = p.t;
+    c.appendChild(j);
+    if (!isPunct) {
+      const e = document.createElement("span");
+      e.className = "ex-en";
+      e.textContent = p.en || "";
+      c.appendChild(e);
+    }
+    row.appendChild(c);
+  });
+  el.appendChild(row);
 }
 
 function renderExamplePair(ex) {
-  document.getElementById("intro-example-jp1").textContent = ex.casual.jp;
+  renderSentenceChunks(document.getElementById("intro-example-jp1"), ex.casual);
   document.getElementById("intro-example-romaji1").textContent = ex.casual.romaji || "";
   document.getElementById("intro-example-en1").textContent = ex.casual.en;
-  document.getElementById("intro-example-jp2").textContent = ex.polite.jp;
+  renderSentenceChunks(document.getElementById("intro-example-jp2"), ex.polite);
   document.getElementById("intro-example-romaji2").textContent = ex.polite.romaji || "";
   document.getElementById("intro-example-en2").textContent = ex.polite.en;
 }
