@@ -214,6 +214,9 @@
   .ex-chunk.ex-particle .ex-jp { color:var(--text2); }
   .ex-chunk.ex-particle .ex-en { color:var(--text3); font-style:italic; }
   .ex-chunk.ex-punct { padding:2px 0; }
+  .ex-chunk.ex-changed .ex-jp { box-shadow: inset 0 -2px 0 var(--text-warning); }
+  .ex-small .ex-chunk .ex-jp { font-size:17px; }
+  .ex-small .ex-chunk .ex-en { font-size:10px; }
   .sentence-speak { background: none; border: none; font-size: 18px; cursor: pointer; padding: 2px 6px; }
 
   /* lessons */
@@ -402,17 +405,16 @@
         <div class="intro-kana" id="intro-kana"></div>
         <div class="intro-en" id="intro-en"></div>
         <div id="intro-example" style="display:none;width:100%;margin-top:0.25rem;padding:10px 14px;background:rgba(0,0,0,0.04);border-radius:8px;text-align:center;">
-          <div id="intro-example-casual" style="margin-bottom:8px;">
-            <div style="font-size:11px;color:var(--text3);margin-bottom:2px;">🗣️ Casual</div>
-            <div id="intro-example-jp1" style="font-size:22px;line-height:1.6;margin-bottom:2px;"></div>
-            <div id="intro-example-romaji1" style="font-size:12px;color:var(--text3);margin-bottom:2px;"></div>
-            <div id="intro-example-en1" style="font-size:13px;color:var(--text2);"></div>
-          </div>
-          <div id="intro-example-polite">
+          <div id="intro-example-polite" style="margin-bottom:10px;">
             <div style="font-size:11px;color:var(--text3);margin-bottom:2px;">🎩 Polite</div>
             <div id="intro-example-jp2" style="font-size:22px;line-height:1.6;margin-bottom:2px;"></div>
             <div id="intro-example-romaji2" style="font-size:12px;color:var(--text3);margin-bottom:2px;"></div>
             <div id="intro-example-en2" style="font-size:13px;color:var(--text2);"></div>
+          </div>
+          <div id="intro-example-casual" class="ex-small" style="padding-top:8px;border-top:0.5px solid var(--border);">
+            <div style="font-size:11px;color:var(--text3);margin-bottom:2px;">🗣️ Casual (<span style="box-shadow:inset 0 -2px 0 var(--text-warning);">underlined</span> = what changes)</div>
+            <div id="intro-example-jp1" style="font-size:17px;line-height:1.6;margin-bottom:2px;"></div>
+            <div id="intro-example-romaji1" style="font-size:11px;color:var(--text3);margin-bottom:2px;"></div>
           </div>
         </div>
         <button class="btn-primary" id="intro-got-it-btn" style="margin-top:0.5rem;padding:10px 32px;">Got it →</button>
@@ -3708,8 +3710,8 @@ function showExampleSentence(level, word) {
     if (ex.casual && ex.polite) {
       renderExamplePair(ex);
       el.style.display = "block";
-      if (ex.bd || hasBreakdown(ex)) return; // bd = already made with the breakdown prompt
-      // Cached before word-by-word breakdowns existed: keep showing it, fetch a new pair with breakdowns
+      if (ex.bd === 2) return; // bd 2 = made with the polite-first / casual-mirror prompt
+      // Cached by an older prompt: keep showing it, fetch a new pair once in the background
       upgrading = true;
     }
     else {
@@ -3721,12 +3723,12 @@ function showExampleSentence(level, word) {
 
   if (!upgrading) {
   // Show loading state
-  document.getElementById("intro-example-jp1").textContent = "...";
+  document.getElementById("intro-example-jp1").textContent = "";
   document.getElementById("intro-example-romaji1").textContent = "";
-  document.getElementById("intro-example-en1").textContent = "Loading examples...";
-  document.getElementById("intro-example-jp2").textContent = "";
+
+  document.getElementById("intro-example-jp2").textContent = "...";
   document.getElementById("intro-example-romaji2").textContent = "";
-  document.getElementById("intro-example-en2").textContent = "";
+  document.getElementById("intro-example-en2").textContent = "Loading examples...";
   el.style.display = "block";
   }
 
@@ -3751,12 +3753,17 @@ function showExampleSentence(level, word) {
     body: JSON.stringify({
       model: "claude-haiku-4-5-20251001",
       max_tokens: 1200,
-      system: `You generate TWO simple Japanese example sentences for a vocabulary word — one casual and one polite. Rules:
+      system: `You write ONE simple polite Japanese example sentence for a vocabulary word, then its casual mirror. Rules:
 - JLPT N5 level grammar only
 - ALL Japanese in hiragana only — NO kanji
-- Keep each sentence short (5-10 words)
-- Both sentences should use the SAME meaning/context, just different formality
-- Make them conversational and natural, like something friends would say while chatting or gaming
+- Keep the sentence short (5-10 words)
+- POLITE sentence first: plain です/ます style, like a Genki I textbook. NO keigo or extra-formal words: never よろしい, ございます, いらっしゃる, なさる, おります, まいります, いただく.
+- CASUAL sentence = the polite sentence with the FEWEST possible changes, so a beginner can see exactly what casual speech changes. Change ONLY:
+  - the ending: ます-form → plain form (たべます→たべる, たべました→たべた, たべましょう→たべよう, たべません→たべない), です after a noun/な-adjective → だ or dropped, です after an い-adjective → dropped
+  - question か at the end → dropped, with ？
+  - casual word swaps where a polite-style word has a casual twin: どちら→どっち, こちら→こっち, そちら→そっち, あちら→あっち
+  Keep every other word, particle and the word order exactly the same. Do NOT drop other particles, add よ/ね, or reword.
+- Make it conversational and natural, like something friends would say while chatting or gaming
 - Apart from the target word, use ONLY words from the ALLOWED WORDS list, plus particles, です/ます/だ and basic verb/adjective endings. If a natural sentence needs another word, choose a different sentence.
 - Also break each sentence into "parts" (chunks) in order, so a beginner can see which Japanese piece means which English word. Joined together, the parts must spell the jp sentence exactly.
   - Each part: {"t":"japanese chunk","en":"short English gloss","k":"t" | "w" | "p"}
@@ -3766,7 +3773,7 @@ function showExampleSentence(level, word) {
   - Gloss particles by their job, 1-4 words: は "topic", が "subject", を "object", に "to / at (time)", で "at / by / with", へ "toward", と "and / with", も "also", の "'s / of", か "? (question)", よ "! (telling you)", ね "right? (agree)"
   - Put final punctuation (。！？) as its own part with "en":""
 - Respond with ONLY a JSON object, no other text:
-{"casual":{"jp":"hiragana","romaji":"romaji","en":"English","parts":[{"t":"","en":"","k":""}]},"polite":{"jp":"hiragana","romaji":"romaji","en":"English","parts":[{"t":"","en":"","k":""}]}}`,
+{"polite":{"jp":"hiragana","romaji":"romaji","en":"English","parts":[{"t":"","en":"","k":""}]},"casual":{"jp":"hiragana","romaji":"romaji","en":"English","parts":[{"t":"","en":"","k":""}]}}`,
       messages: [{ role: "user", content: `Word: ${word.jp} (${word.r}) — meaning: ${word.en} — type: ${word.type || "word"}\nALLOWED WORDS: ${allowed}` }]
     })
   }).then(r => r.json()).then(data => {
@@ -3777,7 +3784,7 @@ function showExampleSentence(level, word) {
       if (ex.casual && ex.polite && ex.casual.jp && ex.polite.jp) {
         // Drop any breakdown that doesn't spell the sentence exactly (the sentence still shows, unsplit)
         [ex.casual, ex.polite].forEach(s => { if (!validParts(s)) delete s.parts; });
-        ex.bd = 1;
+        ex.bd = 2;
         cache[cacheKey] = ex;
         setExampleCache(cache);
         if (currentWord && currentWord.jp === word.jp) {
@@ -3803,18 +3810,21 @@ function hasBreakdown(ex) {
 }
 
 // Sentence shown as chunks, each with its English underneath. New word = green, particles = grey.
-function renderSentenceChunks(el, sent) {
+function renderSentenceChunks(el, sent, compareTo) {
   el.innerHTML = "";
   if (!validParts(sent)) {
     el.textContent = sent.jp;
     return;
   }
+  // Chunks of the casual sentence that don't appear in the polite one are what casual speech changed
+  const polite = compareTo && validParts(compareTo) ? new Set(compareTo.parts.map(p => stripForCompare(p.t))) : null;
   const row = document.createElement("div");
   row.className = "ex-chunks";
   sent.parts.forEach(p => {
     const isPunct = stripForCompare(p.t) === "";
+    const changed = polite && !isPunct && !polite.has(stripForCompare(p.t));
     const c = document.createElement("div");
-    c.className = "ex-chunk" + (isPunct ? " ex-punct" : p.k === "t" ? " ex-target" : p.k === "p" ? " ex-particle" : "");
+    c.className = "ex-chunk" + (isPunct ? " ex-punct" : p.k === "t" ? " ex-target" : p.k === "p" ? " ex-particle" : "") + (changed ? " ex-changed" : "");
     const j = document.createElement("span");
     j.className = "ex-jp";
     j.textContent = p.t;
@@ -3831,9 +3841,8 @@ function renderSentenceChunks(el, sent) {
 }
 
 function renderExamplePair(ex) {
-  renderSentenceChunks(document.getElementById("intro-example-jp1"), ex.casual);
+  renderSentenceChunks(document.getElementById("intro-example-jp1"), ex.casual, ex.polite);
   document.getElementById("intro-example-romaji1").textContent = ex.casual.romaji || "";
-  document.getElementById("intro-example-en1").textContent = ex.casual.en;
   renderSentenceChunks(document.getElementById("intro-example-jp2"), ex.polite);
   document.getElementById("intro-example-romaji2").textContent = ex.polite.romaji || "";
   document.getElementById("intro-example-en2").textContent = ex.polite.en;
