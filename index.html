@@ -536,6 +536,8 @@
     </div>
     <div class="card" style="margin-bottom:1rem;">
       <div class="section-label" style="margin-bottom:0.75rem;font-weight:500;font-size:15px;">⚠️ Danger Zone</div>
+      <button class="btn-danger" id="settings-reset-learning-btn" style="width:100%;margin-bottom:6px;">Reset learning words (keeps reviews)</button>
+      <div style="font-size:12px;color:var(--text2);margin-bottom:12px;line-height:1.5;">Sends every word still in the learning phase back to "not seen yet". They come back later with their own scene. Words in SRS review are not touched.</div>
       <button class="btn-danger" id="settings-reset-btn" style="width:100%;">Reset all progress</button>
     </div>
   </div>
@@ -3248,6 +3250,23 @@ document.getElementById("save-api-key-btn").onclick = () => {
   } else {
     showToast(val ? "Already saved. Paste a new key to replace it." : "Paste your API key first.", false);
   }
+};
+// Reset only learning-phase words (introduced, not yet mastered) back to new.
+// Mastered/SRS words are untouched. Today's plan is cleared so a fresh
+// one-scene batch is picked next time a session starts.
+document.getElementById("settings-reset-learning-btn").onclick = () => {
+  const toReset = [];
+  LEVELS.forEach(lv => (vocabData[lv] || BUILT_IN[lv] || []).forEach(w => {
+    if (isIntroduced(lv, w) && !isMastered(lv, w)) toReset.push({ lv, w });
+  }));
+  if (!toReset.length) { showToast("No words are in the learning phase.", false); return; }
+  const sample = toReset.slice(0, 6).map(x => x.w.r).join("、") + (toReset.length > 6 ? " …" : "");
+  if (!confirm(`Reset ${toReset.length} learning word${toReset.length === 1 ? "" : "s"} back to new?\n\n${sample}\n\nTheir progress so far is cleared. SRS review words are kept.`)) return;
+  toReset.forEach(({ lv, w }) => { delete progress[lv + ":" + w.jp]; });
+  Object.keys(progress).forEach(k => { if (k.startsWith("__plan__")) delete progress[k]; });
+  saveProgress();
+  renderHome();
+  showToast(`✓ ${toReset.length} learning words reset`);
 };
 document.getElementById("settings-reset-btn").onclick = () => {
   if (confirm("Reset ALL progress? This cannot be undone.")) {
