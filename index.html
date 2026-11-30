@@ -204,6 +204,19 @@
   .sentence-jp { font-size: 22px; line-height: 1.6; letter-spacing: 0.03em; margin-bottom: 4px; }
   .sentence-romaji { font-size: 13px; color: var(--text3); margin-bottom: 4px; }
   .sentence-en { font-size: 14px; color: var(--text2); margin-bottom: 6px; }
+  /* word-by-word breakdown under intro example sentences */
+  .ex-chunks { display:flex; flex-wrap:wrap; justify-content:center; align-items:flex-start; gap:2px 6px; margin-bottom:4px; }
+  .ex-chunk { display:flex; flex-direction:column; align-items:center; padding:2px 4px; border-radius:6px; }
+  .ex-chunk .ex-jp { font-size:22px; line-height:1.4; }
+  .ex-chunk .ex-en { font-size:11px; line-height:1.25; color:var(--text2); max-width:10em; text-align:center; word-break:keep-all; }
+  .ex-chunk.ex-target { background:var(--bg-success); }
+  .ex-chunk.ex-target .ex-jp, .ex-chunk.ex-target .ex-en { color:var(--text-success); font-weight:600; }
+  .ex-chunk.ex-particle .ex-jp { color:var(--text2); }
+  .ex-chunk.ex-particle .ex-en { color:var(--text3); font-style:italic; }
+  .ex-chunk.ex-punct { padding:2px 0; }
+  .ex-chunk.ex-changed .ex-jp { box-shadow: inset 0 -2px 0 var(--text-warning); }
+  .ex-small .ex-chunk .ex-jp { font-size:17px; }
+  .ex-small .ex-chunk .ex-en { font-size:10px; }
   .sentence-speak { background: none; border: none; font-size: 18px; cursor: pointer; padding: 2px 6px; }
 
   /* lessons */
@@ -392,17 +405,16 @@
         <div class="intro-kana" id="intro-kana"></div>
         <div class="intro-en" id="intro-en"></div>
         <div id="intro-example" style="display:none;width:100%;margin-top:0.25rem;padding:10px 14px;background:rgba(0,0,0,0.04);border-radius:8px;text-align:center;">
-          <div id="intro-example-casual" style="margin-bottom:8px;">
-            <div style="font-size:11px;color:var(--text3);margin-bottom:2px;">🗣️ Casual</div>
-            <div id="intro-example-jp1" style="font-size:22px;line-height:1.6;margin-bottom:2px;"></div>
-            <div id="intro-example-romaji1" style="font-size:12px;color:var(--text3);margin-bottom:2px;"></div>
-            <div id="intro-example-en1" style="font-size:13px;color:var(--text2);"></div>
-          </div>
-          <div id="intro-example-polite">
+          <div id="intro-example-polite" style="margin-bottom:10px;">
             <div style="font-size:11px;color:var(--text3);margin-bottom:2px;">🎩 Polite</div>
             <div id="intro-example-jp2" style="font-size:22px;line-height:1.6;margin-bottom:2px;"></div>
             <div id="intro-example-romaji2" style="font-size:12px;color:var(--text3);margin-bottom:2px;"></div>
             <div id="intro-example-en2" style="font-size:13px;color:var(--text2);"></div>
+          </div>
+          <div id="intro-example-casual" class="ex-small" style="padding-top:8px;border-top:0.5px solid var(--border);">
+            <div style="font-size:11px;color:var(--text3);margin-bottom:2px;">🗣️ Casual (<span style="box-shadow:inset 0 -2px 0 var(--text-warning);">underlined</span> = what changes)</div>
+            <div id="intro-example-jp1" style="font-size:17px;line-height:1.6;margin-bottom:2px;"></div>
+            <div id="intro-example-romaji1" style="font-size:11px;color:var(--text3);margin-bottom:2px;"></div>
           </div>
         </div>
         <button class="btn-primary" id="intro-got-it-btn" style="margin-top:0.5rem;padding:10px 32px;">Got it →</button>
@@ -526,6 +538,8 @@
     </div>
     <div class="card" style="margin-bottom:1rem;">
       <div class="section-label" style="margin-bottom:0.75rem;font-weight:500;font-size:15px;">⚠️ Danger Zone</div>
+      <button class="btn-danger" id="settings-reset-learning-btn" style="width:100%;margin-bottom:6px;">Reset learning words (keeps reviews)</button>
+      <div style="font-size:12px;color:var(--text2);margin-bottom:12px;line-height:1.5;">Sends every word still in the learning phase back to "not seen yet". They come back later with their own scene. Words in SRS review are not touched.</div>
       <button class="btn-danger" id="settings-reset-btn" style="width:100%;">Reset all progress</button>
     </div>
   </div>
@@ -646,7 +660,6 @@ const BUILT_IN = {
     {jp:"洗う",r:"あらう",romaji:"arau",en:"to wash",type:"verb",cat:"verbs_action",scene:"daily"},
     {jp:"歯",r:"は",romaji:"ha",en:"tooth",type:"noun",cat:"body_health",scene:"daily"},
     {jp:"あびる",r:"あびる",romaji:"abiru",en:"to take a shower",type:"verb",cat:"verbs_action",scene:"daily"},
-    {jp:"風呂",r:"ふろ",romaji:"furo",en:"bath",type:"noun",cat:"house_home",scene:"daily"},
     {jp:"食べる",r:"たべる",romaji:"taberu",en:"to eat",type:"verb",cat:"food_drink",scene:"food"},
     {jp:"飲む",r:"のむ",romaji:"nomu",en:"to drink",type:"verb",cat:"food_drink",scene:"food"},
     {jp:"おいしい",r:"おいしい",romaji:"oishii",en:"delicious / tasty",type:"adj",cat:"food_drink",scene:"food"},
@@ -1506,7 +1519,7 @@ const BUILT_IN = {
     {jp:"週末",r:"しゅうまつ",romaji:"shuumatsu",en:"weekend",type:"noun",scene:"days_time"},
     {jp:"平日",r:"へいじつ",romaji:"heijitsu",en:"weekday",type:"noun",scene:"days_time"},
     {jp:"休日",r:"きゅうじつ",romaji:"kyuujitsu",en:"day off / holiday",type:"noun",scene:"days_time"},
-    {jp:"正月",r:"しょうがつ",romaji:"shougatsu",en:"New Year",type:"noun",scene:"days_time"},
+    {jp:"お正月",r:"おしょうがつ",romaji:"oshougatsu",en:"New Year",type:"noun",scene:"days_time"},
     {jp:"誕生日",r:"たんじょうび",romaji:"tanjoubi",en:"birthday",type:"noun",scene:"days_time"},
     {jp:"シャワー",r:"シャワー",romaji:"shawaa",en:"shower",type:"noun",scene:"daily"},
     {jp:"沸かす",r:"わかす",romaji:"wakasu",en:"to boil (water)",type:"verb",scene:"daily"},
@@ -1589,7 +1602,7 @@ const BUILT_IN = {
     {jp:"間違える",r:"まちがえる",romaji:"machigaeru",en:"to make a mistake",type:"verb",scene:"getting_around"},
     {jp:"迷う",r:"まよう",romaji:"mayou",en:"to get lost / be unsure",type:"verb",scene:"getting_around"},
     {jp:"会議室",r:"かいぎしつ",romaji:"kaigishitsu",en:"meeting room",type:"noun",scene:"places"},
-    {jp:"寺",r:"てら",romaji:"tera",en:"temple",type:"noun",scene:"places"},
+    {jp:"お寺",r:"おてら",romaji:"otera",en:"temple",type:"noun",scene:"places"},
     {jp:"神社",r:"じんじゃ",romaji:"jinja",en:"shrine",type:"noun",scene:"places"},
     {jp:"教会",r:"きょうかい",romaji:"kyoukai",en:"church",type:"noun",scene:"places"},
     {jp:"床屋",r:"とこや",romaji:"tokoya",en:"barber",type:"noun",scene:"places"},
@@ -1856,7 +1869,7 @@ const BUILT_IN = {
     {jp:"喉が渇く",r:"のどがかわく",romaji:"nodogakawaku",en:"to get thirsty",type:"verb",scene:"food"},
     {jp:"細かい",r:"こまかい",romaji:"komakai",en:"small / detailed",type:"adj",scene:"food"},
     {jp:"濃い",r:"こい",romaji:"koi",en:"strong / thick (flavour, colour)",type:"adj",scene:"food"},
-    {jp:"箸",r:"はし",romaji:"hashi",en:"chopsticks",type:"noun",scene:"food"},
+    {jp:"お箸",r:"おはし",romaji:"ohashi",en:"chopsticks",type:"noun",scene:"food"},
     {jp:"人気",r:"にんき",romaji:"ninki",en:"popular",type:"noun",scene:"hobbies"},
     {jp:"夢中",r:"むちゅう",romaji:"muchuu",en:"absorbed in / crazy about",type:"adj",scene:"hobbies"},
     {jp:"得意",r:"とくい",romaji:"tokui",en:"good at / strong point",type:"adj",scene:"hobbies"},
@@ -2093,10 +2106,12 @@ function getCardMode(level, word) {
 // ── Storage ───────────────────────────────────────────────────────────────────
 // Duplicate N5 cards merged into one card per word (Nov 2026). If an old
 // duplicate has progress, carry it over to the card that was kept.
-const MERGED_WORDS = {"わたし":"私","くる":"来る","いく":"行く","よい":"いい","良い":"いい","わたしたち":"私たち","だれ":"誰","ごはん":"ご飯","伯母さん":"叔母さん","伯父":"叔父","かれ":"彼","かのじょ":"彼女","みんな":"皆","なに":"何","綺麗":"きれい","多分":"たぶん","初めまして":"はじめまして","子":"子供"};
+const MERGED_WORDS = {"わたし":"私","くる":"来る","いく":"行く","よい":"いい","良い":"いい","わたしたち":"私たち","だれ":"誰","ごはん":"ご飯","伯母さん":"叔母さん","伯父":"叔父","かれ":"彼","かのじょ":"彼女","みんな":"皆","なに":"何","綺麗":"きれい","多分":"たぶん","初めまして":"はじめまして","子":"子供","風呂":"お風呂"};
+// Cards renamed to the form people actually say (Nov 2026: お/ご prefix), as full progress keys
+const RENAMED_KEYS = {"N4:箸":"N4:お箸","N4:正月":"N4:お正月","N4:寺":"N4:お寺"};
 function migrateProgress(p) {
-  Object.entries(MERGED_WORDS).forEach(([oldJp, keptJp]) => {
-    const oldKey = "N5:" + oldJp, keptKey = "N5:" + keptJp;
+  const moves = Object.entries(MERGED_WORDS).map(([o, k]) => ["N5:" + o, "N5:" + k]).concat(Object.entries(RENAMED_KEYS));
+  moves.forEach(([oldKey, keptKey]) => {
     if (!p[oldKey]) return;
     if (!p[keptKey] || (p[oldKey].correct || 0) > (p[keptKey].correct || 0)) p[keptKey] = p[oldKey];
     delete p[oldKey];
@@ -3239,6 +3254,23 @@ document.getElementById("save-api-key-btn").onclick = () => {
     showToast(val ? "Already saved. Paste a new key to replace it." : "Paste your API key first.", false);
   }
 };
+// Reset only learning-phase words (introduced, not yet mastered) back to new.
+// Mastered/SRS words are untouched. Today's plan is cleared so a fresh
+// one-scene batch is picked next time a session starts.
+document.getElementById("settings-reset-learning-btn").onclick = () => {
+  const toReset = [];
+  LEVELS.forEach(lv => (vocabData[lv] || BUILT_IN[lv] || []).forEach(w => {
+    if (isIntroduced(lv, w) && !isMastered(lv, w)) toReset.push({ lv, w });
+  }));
+  if (!toReset.length) { showToast("No words are in the learning phase.", false); return; }
+  const sample = toReset.slice(0, 6).map(x => x.w.r).join("、") + (toReset.length > 6 ? " …" : "");
+  if (!confirm(`Reset ${toReset.length} learning word${toReset.length === 1 ? "" : "s"} back to new?\n\n${sample}\n\nTheir progress so far is cleared. SRS review words are kept.`)) return;
+  toReset.forEach(({ lv, w }) => { delete progress[lv + ":" + w.jp]; });
+  Object.keys(progress).forEach(k => { if (k.startsWith("__plan__")) delete progress[k]; });
+  saveProgress();
+  renderHome();
+  showToast(`✓ ${toReset.length} learning words reset`);
+};
 document.getElementById("settings-reset-btn").onclick = () => {
   if (confirm("Reset ALL progress? This cannot be undone.")) {
     progress = {}; saveProgress();
@@ -3671,6 +3703,7 @@ function showExampleSentence(level, word) {
 
   const cacheKey = level + ":" + word.jp;
   const cache = getExampleCache();
+  let upgrading = false;
 
   if (cache[cacheKey]) {
     const ex = cache[cacheKey];
@@ -3678,25 +3711,31 @@ function showExampleSentence(level, word) {
     if (ex.casual && ex.polite) {
       renderExamplePair(ex);
       el.style.display = "block";
-      return;
+      if (ex.bd === 2) return; // bd 2 = made with the polite-first / casual-mirror prompt
+      // Cached by an older prompt: keep showing it, fetch a new pair once in the background
+      upgrading = true;
     }
-    // Old single-sentence format — delete and regenerate
-    delete cache[cacheKey];
-    setExampleCache(cache);
+    else {
+      // Old single-sentence format — delete and regenerate
+      delete cache[cacheKey];
+      setExampleCache(cache);
+    }
   }
 
+  if (!upgrading) {
   // Show loading state
-  document.getElementById("intro-example-jp1").textContent = "...";
+  document.getElementById("intro-example-jp1").textContent = "";
   document.getElementById("intro-example-romaji1").textContent = "";
-  document.getElementById("intro-example-en1").textContent = "Loading examples...";
-  document.getElementById("intro-example-jp2").textContent = "";
+
+  document.getElementById("intro-example-jp2").textContent = "...";
   document.getElementById("intro-example-romaji2").textContent = "";
-  document.getElementById("intro-example-en2").textContent = "";
+  document.getElementById("intro-example-en2").textContent = "Loading examples...";
   el.style.display = "block";
+  }
 
   const key = getApiKey();
   if (!key) {
-    el.style.display = "none";
+    if (!upgrading) el.style.display = "none";
     return;
   }
 
@@ -3714,16 +3753,28 @@ function showExampleSentence(level, word) {
     headers: { "Content-Type": "application/json", "x-api-key": key, "anthropic-version": "2023-06-01", "anthropic-dangerous-direct-browser-access": "true" },
     body: JSON.stringify({
       model: "claude-haiku-4-5-20251001",
-      max_tokens: 400,
-      system: `You generate TWO simple Japanese example sentences for a vocabulary word — one casual and one polite. Rules:
+      max_tokens: 1200,
+      system: `You write ONE simple polite Japanese example sentence for a vocabulary word, then its casual mirror. Rules:
 - JLPT N5 level grammar only
 - ALL Japanese in hiragana only — NO kanji
-- Keep each sentence short (5-10 words)
-- Both sentences should use the SAME meaning/context, just different formality
-- Make them conversational and natural, like something friends would say while chatting or gaming
+- Keep the sentence short (5-10 words)
+- POLITE sentence first: plain です/ます style, like a Genki I textbook. NO keigo or extra-formal words: never よろしい, ございます, いらっしゃる, なさる, おります, まいります, いただく.
+- CASUAL sentence = the polite sentence with the FEWEST possible changes, so a beginner can see exactly what casual speech changes. Change ONLY:
+  - the ending: ます-form → plain form (たべます→たべる, たべました→たべた, たべましょう→たべよう, たべません→たべない), です after a noun/な-adjective → だ or dropped, です after an い-adjective → dropped
+  - question か at the end → dropped, with ？
+  - casual word swaps where a polite-style word has a casual twin: どちら→どっち, こちら→こっち, そちら→そっち, あちら→あっち
+  Keep every other word, particle and the word order exactly the same. Do NOT drop other particles, add よ/ね, or reword.
+- Make it conversational and natural, like something friends would say while chatting or gaming
 - Apart from the target word, use ONLY words from the ALLOWED WORDS list, plus particles, です/ます/だ and basic verb/adjective endings. If a natural sentence needs another word, choose a different sentence.
+- Also break each sentence into "parts" (chunks) in order, so a beginner can see which Japanese piece means which English word. Joined together, the parts must spell the jp sentence exactly.
+  - Each part: {"t":"japanese chunk","en":"short English gloss","k":"t" | "w" | "p"}
+  - k "t" = the chunk containing the target word (even if conjugated). k "p" = particle or small grammar piece (は が を に で へ と も の か よ ね から まで). k "w" = any other word.
+  - Keep a conjugated verb/adjective as ONE chunk with its ending, and gloss it with its dictionary form, e.g. {"t":"あそびましょう","en":"let's play (あそぶ)","k":"w"}
+  - Keep set phrases as ONE chunk and show what they are built from, e.g. {"t":"あとで","en":"later (あと + で)","k":"w"}
+  - Gloss particles by their job, 1-4 words: は "topic", が "subject", を "object", に "to / at (time)", で "at / by / with", へ "toward", と "and / with", も "also", の "'s / of", か "? (question)", よ "! (telling you)", ね "right? (agree)"
+  - Put final punctuation (。！？) as its own part with "en":""
 - Respond with ONLY a JSON object, no other text:
-{"casual":{"jp":"hiragana","romaji":"romaji","en":"English"},"polite":{"jp":"hiragana","romaji":"romaji","en":"English"}}`,
+{"polite":{"jp":"hiragana","romaji":"romaji","en":"English","parts":[{"t":"","en":"","k":""}]},"casual":{"jp":"hiragana","romaji":"romaji","en":"English","parts":[{"t":"","en":"","k":""}]}}`,
       messages: [{ role: "user", content: `Word: ${word.jp} (${word.r}) — meaning: ${word.en} — type: ${word.type || "word"}\nALLOWED WORDS: ${allowed}` }]
     })
   }).then(r => r.json()).then(data => {
@@ -3732,6 +3783,9 @@ function showExampleSentence(level, word) {
       const cleaned = text.replace(/```json|```/g, "").trim();
       const ex = JSON.parse(cleaned);
       if (ex.casual && ex.polite && ex.casual.jp && ex.polite.jp) {
+        // Drop any breakdown that doesn't spell the sentence exactly (the sentence still shows, unsplit)
+        [ex.casual, ex.polite].forEach(s => { if (!validParts(s)) delete s.parts; });
+        ex.bd = 2;
         cache[cacheKey] = ex;
         setExampleCache(cache);
         if (currentWord && currentWord.jp === word.jp) {
@@ -3739,16 +3793,58 @@ function showExampleSentence(level, word) {
         }
       }
     } catch (e) {
-      el.style.display = "none";
+      if (!upgrading) el.style.display = "none";
     }
-  }).catch(() => { el.style.display = "none"; });
+  }).catch(() => { if (!upgrading) el.style.display = "none"; });
+}
+
+function stripForCompare(str) {
+  return String(str || "").replace(/[\s。、！？!?.,「」・〜~ー]/g, "");
+}
+function validParts(sent) {
+  if (!Array.isArray(sent.parts) || sent.parts.length === 0) return false;
+  if (!sent.parts.every(p => p && typeof p.t === "string")) return false;
+  return stripForCompare(sent.parts.map(p => p.t).join("")) === stripForCompare(sent.jp);
+}
+function hasBreakdown(ex) {
+  return validParts(ex.casual) && validParts(ex.polite);
+}
+
+// Sentence shown as chunks, each with its English underneath. New word = green, particles = grey.
+function renderSentenceChunks(el, sent, compareTo) {
+  el.innerHTML = "";
+  if (!validParts(sent)) {
+    el.textContent = sent.jp;
+    return;
+  }
+  // Chunks of the casual sentence that don't appear in the polite one are what casual speech changed
+  const polite = compareTo && validParts(compareTo) ? new Set(compareTo.parts.map(p => stripForCompare(p.t))) : null;
+  const row = document.createElement("div");
+  row.className = "ex-chunks";
+  sent.parts.forEach(p => {
+    const isPunct = stripForCompare(p.t) === "";
+    const changed = polite && !isPunct && !polite.has(stripForCompare(p.t));
+    const c = document.createElement("div");
+    c.className = "ex-chunk" + (isPunct ? " ex-punct" : p.k === "t" ? " ex-target" : p.k === "p" ? " ex-particle" : "") + (changed ? " ex-changed" : "");
+    const j = document.createElement("span");
+    j.className = "ex-jp";
+    j.textContent = p.t;
+    c.appendChild(j);
+    if (!isPunct) {
+      const e = document.createElement("span");
+      e.className = "ex-en";
+      e.textContent = p.en || "";
+      c.appendChild(e);
+    }
+    row.appendChild(c);
+  });
+  el.appendChild(row);
 }
 
 function renderExamplePair(ex) {
-  document.getElementById("intro-example-jp1").textContent = ex.casual.jp;
+  renderSentenceChunks(document.getElementById("intro-example-jp1"), ex.casual, ex.polite);
   document.getElementById("intro-example-romaji1").textContent = ex.casual.romaji || "";
-  document.getElementById("intro-example-en1").textContent = ex.casual.en;
-  document.getElementById("intro-example-jp2").textContent = ex.polite.jp;
+  renderSentenceChunks(document.getElementById("intro-example-jp2"), ex.polite);
   document.getElementById("intro-example-romaji2").textContent = ex.polite.romaji || "";
   document.getElementById("intro-example-en2").textContent = ex.polite.en;
 }
