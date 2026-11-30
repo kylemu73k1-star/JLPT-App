@@ -660,7 +660,6 @@ const BUILT_IN = {
     {jp:"洗う",r:"あらう",romaji:"arau",en:"to wash",type:"verb",cat:"verbs_action",scene:"daily"},
     {jp:"歯",r:"は",romaji:"ha",en:"tooth",type:"noun",cat:"body_health",scene:"daily"},
     {jp:"あびる",r:"あびる",romaji:"abiru",en:"to take a shower",type:"verb",cat:"verbs_action",scene:"daily"},
-    {jp:"風呂",r:"ふろ",romaji:"furo",en:"bath",type:"noun",cat:"house_home",scene:"daily"},
     {jp:"食べる",r:"たべる",romaji:"taberu",en:"to eat",type:"verb",cat:"food_drink",scene:"food"},
     {jp:"飲む",r:"のむ",romaji:"nomu",en:"to drink",type:"verb",cat:"food_drink",scene:"food"},
     {jp:"おいしい",r:"おいしい",romaji:"oishii",en:"delicious / tasty",type:"adj",cat:"food_drink",scene:"food"},
@@ -1520,7 +1519,7 @@ const BUILT_IN = {
     {jp:"週末",r:"しゅうまつ",romaji:"shuumatsu",en:"weekend",type:"noun",scene:"days_time"},
     {jp:"平日",r:"へいじつ",romaji:"heijitsu",en:"weekday",type:"noun",scene:"days_time"},
     {jp:"休日",r:"きゅうじつ",romaji:"kyuujitsu",en:"day off / holiday",type:"noun",scene:"days_time"},
-    {jp:"正月",r:"しょうがつ",romaji:"shougatsu",en:"New Year",type:"noun",scene:"days_time"},
+    {jp:"お正月",r:"おしょうがつ",romaji:"oshougatsu",en:"New Year",type:"noun",scene:"days_time"},
     {jp:"誕生日",r:"たんじょうび",romaji:"tanjoubi",en:"birthday",type:"noun",scene:"days_time"},
     {jp:"シャワー",r:"シャワー",romaji:"shawaa",en:"shower",type:"noun",scene:"daily"},
     {jp:"沸かす",r:"わかす",romaji:"wakasu",en:"to boil (water)",type:"verb",scene:"daily"},
@@ -1603,7 +1602,7 @@ const BUILT_IN = {
     {jp:"間違える",r:"まちがえる",romaji:"machigaeru",en:"to make a mistake",type:"verb",scene:"getting_around"},
     {jp:"迷う",r:"まよう",romaji:"mayou",en:"to get lost / be unsure",type:"verb",scene:"getting_around"},
     {jp:"会議室",r:"かいぎしつ",romaji:"kaigishitsu",en:"meeting room",type:"noun",scene:"places"},
-    {jp:"寺",r:"てら",romaji:"tera",en:"temple",type:"noun",scene:"places"},
+    {jp:"お寺",r:"おてら",romaji:"otera",en:"temple",type:"noun",scene:"places"},
     {jp:"神社",r:"じんじゃ",romaji:"jinja",en:"shrine",type:"noun",scene:"places"},
     {jp:"教会",r:"きょうかい",romaji:"kyoukai",en:"church",type:"noun",scene:"places"},
     {jp:"床屋",r:"とこや",romaji:"tokoya",en:"barber",type:"noun",scene:"places"},
@@ -1870,7 +1869,7 @@ const BUILT_IN = {
     {jp:"喉が渇く",r:"のどがかわく",romaji:"nodogakawaku",en:"to get thirsty",type:"verb",scene:"food"},
     {jp:"細かい",r:"こまかい",romaji:"komakai",en:"small / detailed",type:"adj",scene:"food"},
     {jp:"濃い",r:"こい",romaji:"koi",en:"strong / thick (flavour, colour)",type:"adj",scene:"food"},
-    {jp:"箸",r:"はし",romaji:"hashi",en:"chopsticks",type:"noun",scene:"food"},
+    {jp:"お箸",r:"おはし",romaji:"ohashi",en:"chopsticks",type:"noun",scene:"food"},
     {jp:"人気",r:"にんき",romaji:"ninki",en:"popular",type:"noun",scene:"hobbies"},
     {jp:"夢中",r:"むちゅう",romaji:"muchuu",en:"absorbed in / crazy about",type:"adj",scene:"hobbies"},
     {jp:"得意",r:"とくい",romaji:"tokui",en:"good at / strong point",type:"adj",scene:"hobbies"},
@@ -2107,10 +2106,12 @@ function getCardMode(level, word) {
 // ── Storage ───────────────────────────────────────────────────────────────────
 // Duplicate N5 cards merged into one card per word (Nov 2026). If an old
 // duplicate has progress, carry it over to the card that was kept.
-const MERGED_WORDS = {"わたし":"私","くる":"来る","いく":"行く","よい":"いい","良い":"いい","わたしたち":"私たち","だれ":"誰","ごはん":"ご飯","伯母さん":"叔母さん","伯父":"叔父","かれ":"彼","かのじょ":"彼女","みんな":"皆","なに":"何","綺麗":"きれい","多分":"たぶん","初めまして":"はじめまして","子":"子供"};
+const MERGED_WORDS = {"わたし":"私","くる":"来る","いく":"行く","よい":"いい","良い":"いい","わたしたち":"私たち","だれ":"誰","ごはん":"ご飯","伯母さん":"叔母さん","伯父":"叔父","かれ":"彼","かのじょ":"彼女","みんな":"皆","なに":"何","綺麗":"きれい","多分":"たぶん","初めまして":"はじめまして","子":"子供","風呂":"お風呂"};
+// Cards renamed to the form people actually say (Nov 2026: お/ご prefix), as full progress keys
+const RENAMED_KEYS = {"N4:箸":"N4:お箸","N4:正月":"N4:お正月","N4:寺":"N4:お寺"};
 function migrateProgress(p) {
-  Object.entries(MERGED_WORDS).forEach(([oldJp, keptJp]) => {
-    const oldKey = "N5:" + oldJp, keptKey = "N5:" + keptJp;
+  const moves = Object.entries(MERGED_WORDS).map(([o, k]) => ["N5:" + o, "N5:" + k]).concat(Object.entries(RENAMED_KEYS));
+  moves.forEach(([oldKey, keptKey]) => {
     if (!p[oldKey]) return;
     if (!p[keptKey] || (p[oldKey].correct || 0) > (p[keptKey].correct || 0)) p[keptKey] = p[oldKey];
     delete p[oldKey];
