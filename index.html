@@ -487,8 +487,7 @@
       <div id="summary-leeches-list"></div>
     </div>
     <div class="btn-row" style="margin-bottom:1rem;">
-      <button class="btn-primary" id="summary-more-btn" style="display:none">Learn 10 more →</button>
-      <button class="btn-primary" id="summary-continue-btn" style="display:none">Continue studying →</button>
+      <button class="btn-primary" id="summary-more-btn" style="display:none">Learn more words →</button>
       <button class="btn-sm" id="summary-home-btn">← Home</button>
     </div>
   </div>
@@ -2037,25 +2036,21 @@ let sessionCorrect = 0;
 let sessionWrong = 0;
 let sessionStreak = 0;
 let sessionWordsSet = new Set();
-// MASSED REPETITION (5 + 5): learning words sit in a block at the front of the
-// session and keep cycling until they hit today's target:
-//   day introduced → 5 correct (Japanese → English)
-//   any later day  → 10 correct (English → kana), then graduate into SRS.
-// Reviews of graduated words come after the block.
-const FIRST_DAY_TARGET = 5;
-function todayTarget(wp) {
-  return wp.introduced === todayStr ? FIRST_DAY_TARGET : MASTERY_NEEDED;
-}
+// DRILLING: session order is today's new words, then older learning words, then
+// SRS reviews. Words to drill are split into small groups of 2-3. The front group
+// cycles until every word in it has 10 correct (first 5 Japanese → English, next 5
+// English → kana), and only then does the next group appear.
+const REVERSE_FROM = 5; // correct answers before switching to English → kana
+let drillGroups = new Map(); // word.jp → group number, for this session's words to drill
 function needsDrill(word) {
-  const wp = getWP(currentLevel, word);
-  if (!wp.introduced || (wp.correct || 0) >= MASTERY_NEEDED) return false;
-  return (wp.correct || 0) < todayTarget(wp);
+  return drillGroups.has(word.jp) && !isMastered(currentLevel, word);
 }
-function requeueInNewBlock(word) {
+function requeueInGroup(word) {
+  // Behind the other unfinished words of its own group, never past them
+  const group = drillGroups.get(word.jp);
   let last = -1;
-  quizQueue.forEach((w, i) => { if (w.jp !== word.jp && needsDrill(w)) last = i; });
-  // Go to the end of the new-word block, but never straight back (2+ cards gap if possible)
-  quizQueue.splice(Math.min(Math.max(last + 1, 2), quizQueue.length), 0, word);
+  quizQueue.forEach((w, i) => { if (drillGroups.get(w.jp) === group && needsDrill(w)) last = i; });
+  quizQueue.splice(last + 1, 0, word);
 }
 function requeueSoon(word) {
   const gap = 3 + Math.floor(Math.random() * 3); // 3-5 cards later
@@ -2099,7 +2094,7 @@ function getCardMode(level, word) {
   const sc = getWP(level, word).seenCount || 0;
   const correct = getWP(level, word).correct || 0;
   if (sc === 0) return "intro";
-  if (correct >= FIRST_DAY_TARGET) return "reverse"; // Show English, pick kana (6 options)
+  if (correct >= REVERSE_FROM) return "reverse"; // Show English, pick kana (6 options)
   return "multiple";                  // Show JP, pick English (4 options)
 }
 
@@ -2230,74 +2225,98 @@ function pickSceneBatch(notYetIntroduced, allowed) {
   return notYetIntroduced.filter(w => w.scene === scene).slice(0, allowed);
 }
 
-const PLAN_VERSION = 2; // bump when the deck order changes
-function getOrCreateDailyPlan(level) {
-  const key = "__plan__" + level + "__" + todayStr;
-  const old = progress[key];
-  if (old && old.v === PLAN_VERSION) return old;
-  if (old) {
-    // Today's batch was picked by an older deck order. Un-pick any of its words
-    // not yet answered correctly (they come back later with their own scene);
-    // ones with correct answers stay and keep learning.
-    const words = vocabData[level] || BUILT_IN[level] || [];
-    (old.newToday || []).forEach(jp => {
-      const k = level + ":" + jp;
-      const wp = progress[k];
-      if (wp && !(wp.correct > 0)) delete progress[k];
-    });
-    delete progress[key];
+// Groups of 3, using 2s where needed so a word is never left to drill alone
+function splitIntoGroups(jps) {
+  const groups = [];
+  let rest = jps.slice();
+  while (rest.length) {
+    const size = (rest.length === 4 || rest.length === 2) ? 2 : 3;
+    groups.push(rest.slice(0, size));
+    rest = rest.slice(size);
   }
+  return groups;
+}
 
+// Introduce up to `count` new words (one scene) and return them
+function introduceNewWords(level, count) {
   const words = vocabData[level] || BUILT_IN[level] || [];
-  const notYetIntroduced = words.filter(w => !isIntroduced(level, w));
-
   // LEARNING CAP: don't introduce new words if too many are still in learning phase
-  const currentLearning = getLearningCount(level);
-  const room = Math.max(0, LEARNING_CAP - currentLearning);
-  const allowed = Math.min(getNewPerDay(), room);
-
-  const toIntroduce = allowed > 0 ? pickSceneBatch(notYetIntroduced, allowed) : [];
-
-  // New words enter learning phase — no SRS scheduling until graduation at mastery
-  toIntroduce.forEach(w => {
+  const room = Math.max(0, LEARNING_CAP - getLearningCount(level));
+  const batch = pickSceneBatch(words.filter(w => !isIntroduced(level, w)), Math.min(count, room));
+  batch.forEach(w => {
     const wp = getWP(level, w);
     wp.introduced = todayStr;
-    wp.nextReview = null; // no SRS schedule — isDueToday handles learning phase words
+    wp.nextReview = null; // no SRS schedule until graduation at 10 correct
     wp.srsLevel = 0;
     wp.newWord = true;
     setWP(level, w, wp);
   });
+  return batch.map(w => w.jp);
+}
 
-  progress[key] = { v: PLAN_VERSION, newToday: toIntroduce.map(w => w.jp), date: todayStr, capped: allowed < getNewPerDay() };
+const PLAN_VERSION = 3; // bump when the deck order or plan format changes
+function getOrCreateDailyPlan(level) {
+  const key = "__plan__" + level + "__" + todayStr;
+  const old = progress[key];
+  const perDay = getNewPerDay();
+  if (old && old.v === PLAN_VERSION && old.perDay === perDay) return old;
+
+  // First plan today, or the daily setting or app version changed. Words handed
+  // out but never opened go back to the deck. Otherwise each day the app is opened
+  // without studying would stack another batch on top of the last one.
+  const words = vocabData[level] || BUILT_IN[level] || [];
+  words.forEach(w => {
+    const wp = getWP(level, w);
+    if (wp.introduced && !wp.seenCount && !wp.correct) delete progress[level + ":" + w.jp];
+  });
+
+  // New words already started today keep their place and count towards the total
+  const isKept = jp => !!(progress[level + ":" + jp] || {}).introduced;
+  const oldGroups = !old ? [] : old.groups || splitIntoGroups(old.newToday || []);
+  const kept = oldGroups.map(g => g.filter(isKept)).filter(g => g.length);
+  const fresh = introduceNewWords(level, Math.max(0, perDay - kept.flat().length));
+
+  progress[key] = { v: PLAN_VERSION, perDay, date: todayStr, groups: [...kept, ...splitIntoGroups(fresh)] };
   saveProgress();
   return progress[key];
 }
 
+// Words still short of 10 correct, as groups: today's new words, then older
+// learning words (closest to 10 first).
+function getDrillGroups(level) {
+  const words = vocabData[level] || BUILT_IN[level] || [];
+  const byJp = new Map(words.map(w => [w.jp, w]));
+  const plan = getOrCreateDailyPlan(level);
+  const newToday = new Set(plan.groups.flat());
+  const fresh = plan.groups
+    .map(g => g.filter(jp => byJp.has(jp) && isInLearning(level, byJp.get(jp))))
+    .filter(g => g.length);
+  const older = words
+    .filter(w => isInLearning(level, w) && !newToday.has(w.jp))
+    .sort((a, b) => (getWP(level, b).correct || 0) - (getWP(level, a).correct || 0))
+    .map(w => w.jp);
+  return { fresh, older: splitIntoGroups(older), byJp };
+}
+
 function buildDailyQueue(level) {
   const words = vocabData[level] || BUILT_IN[level] || [];
-  const plan = getOrCreateDailyPlan(level);
-  const newTodaySet = new Set(plan.newToday || []);
+  const { fresh, older, byJp } = getDrillGroups(level);
+  const groups = [...fresh, ...older];
+  drillGroups = new Map();
+  groups.forEach((g, i) => g.forEach(jp => drillGroups.set(jp, i)));
+  const drill = groups.flat().map(jp => byJp.get(jp));
 
-  // PHASE 1 — Learning block: words still short of today's target (5 on day one,
-  // 10 after that). Today's new words first, then older learning words.
-  const prevLevel = currentLevel; currentLevel = level;
-  const drill = words.filter(w => needsDrill(w));
-  currentLevel = prevLevel;
-  const newWords = drill.filter(w => newTodaySet.has(w.jp));
-  const olderLearning = drill.filter(w => !newTodaySet.has(w.jp)).sort(() => Math.random() - 0.5);
-
-  // PHASE 2 — SRS: mastered words due for review, most overdue first
+  // SRS last: mastered words due for review, most overdue first
   const srsReviews = words
     .filter(w => isMastered(level, w) && isDueToday(level, w))
     .sort((a, b) => daysOverdue(level, b) - daysOverdue(level, a));
 
-  return [...newWords, ...olderLearning, ...srsReviews];
+  return [...drill, ...srsReviews];
 }
 
 function getDailyStats(level) {
   const words = vocabData[level] || BUILT_IN[level] || [];
-  const plan = getOrCreateDailyPlan(level);
-  const newTodaySet = new Set((plan.newToday || []));
+  const { fresh, older } = getDrillGroups(level);
   const introduced = words.filter(w => isIntroduced(level, w));
   const learning = introduced.filter(w => !isMastered(level, w));
   const mastered = introduced.filter(w => isMastered(level, w));
@@ -2308,7 +2327,7 @@ function getDailyStats(level) {
     introduced: introduced.length, due: srsReviews.length,
     learning: learning.length, mastered: mastered.length,
     waiting: notIntroduced.length, total: words.length,
-    newToday: newTodaySet.size, leeches: leeches.length
+    newToday: fresh.flat().length, older: older.flat().length, leeches: leeches.length
   };
 }
 
@@ -2339,6 +2358,7 @@ function getTotalDays() {
 
 // ── Home screen ───────────────────────────────────────────────────────────────
 function renderHome() {
+  todayStr = localDateStr(); // the phone can keep the app open past midnight
   const map = document.getElementById("level-map");
   map.innerHTML = "";
   LEVELS.forEach(lv => {
@@ -2387,7 +2407,7 @@ function renderHome() {
       ${capHtml}
       <div style="display:flex;gap:12px;flex-wrap:wrap;font-size:13px;color:var(--text2);margin-bottom:1rem;">
         <span>New today: <strong style="color:var(--text)">${stats.newToday}</strong></span>
-        <span>Learning: <strong style="${capActive ? 'color:var(--text-warning)' : 'color:var(--text-warning,#7a4a00)'}">${stats.learning}</strong></span>
+        <span>Still learning: <strong style="color:var(--text-warning)">${stats.older}</strong></span>
         <span>SRS reviews: <strong style="color:var(--text)">${stats.due}</strong></span>
         <span>Mastered: <strong style="color:var(--text-success)">${stats.mastered}</strong></span>
         <span>Waiting: <strong style="color:var(--text)">${stats.waiting}</strong></span>
@@ -2396,19 +2416,11 @@ function renderHome() {
     `;
   }
 
-  const totalDue = stats.due + stats.newToday + stats.learning;
-  let label;
-  if (stats.learning > 0 || stats.due > 0 || stats.newToday > 0) {
-    const parts = [];
-    if (stats.newToday > 0) parts.push(`${stats.newToday} new`);
-    if (stats.learning > 0) parts.push(`${stats.learning} learning`);
-    if (stats.due > 0) parts.push(`${stats.due} reviews`);
-    label = `Study ${active} · ${parts.join(' + ')} →`;
-  } else if (capActive && stats.waiting > 0) {
-    label = `All caught up! Cap active — master words first`;
-  } else {
-    label = `All caught up! Introduce more ${active} words →`;
-  }
+  const parts = [];
+  if (stats.newToday > 0) parts.push(`${stats.newToday} new`);
+  if (stats.older > 0) parts.push(`${stats.older} learning`);
+  if (stats.due > 0) parts.push(`${stats.due} reviews`);
+  const label = parts.length ? `Study ${active} · ${parts.join(' → ')} →` : "All done for today ✓";
   document.getElementById("start-btn").textContent = label;
   renderCalendar();
 }
@@ -2445,6 +2457,8 @@ async function startQuiz() {
   sessionStreak = 0;
   sessionWordsSet = new Set();
   sessionLeeches = new Set(); // FIX 5
+  bonusReviewActive = false; // left on if a bonus review was exited early
+  todayStr = localDateStr();
 
   if (!vocabData[currentLevel]) {
     const saved = loadSavedVocab();
@@ -2579,7 +2593,7 @@ function nextWord() {
     if (incomplete.length > 0) {
       const inQueue = new Set(quizQueue.map(w => w.jp));
       const toAdd = incomplete.filter(w => !inQueue.has(w.jp));
-      quizQueue = [...quizQueue, ...toAdd].sort(() => Math.random() - 0.5);
+      quizQueue = [...quizQueue, ...toAdd];
       updateQueueLabel();
     } else {
       showSummary();
@@ -2786,10 +2800,9 @@ function recordResult(correct) {
       wp.srsLevel = Math.min((wp.srsLevel || 0) + 1, SRS_INTERVALS.length - 1);
       wp.nextReview = addDays(todayStr, SRS_INTERVALS[wp.srsLevel]);
     }
-    // If still in learning phase — no SRS scheduling, word returns next session via isDueToday
-    // MASSED REPETITION: learning words keep cycling at the front until today's target
-    if (wasLearning && wp.correct < todayTarget(wp) && !bonusReviewActive) {
-      requeueInNewBlock(currentWord);
+    // Still short of 10: keep cycling within its group
+    if (wasLearning && wp.correct < MASTERY_NEEDED && !bonusReviewActive) {
+      requeueInGroup(currentWord);
     }
 
   } else {
@@ -2798,7 +2811,7 @@ function recordResult(correct) {
     sessionStreak = 0;
     sessionWrong++;
     // wrong: try again soon, not after every review
-    if (!isMastered(currentLevel, currentWord) && !bonusReviewActive) requeueInNewBlock(currentWord);
+    if (!isMastered(currentLevel, currentWord) && !bonusReviewActive) requeueInGroup(currentWord);
     else requeueSoon(currentWord);
     updateQueueLabel();
 
@@ -3019,22 +3032,12 @@ function showSummary() {
   }
 
   const moreBtn = document.getElementById("summary-more-btn");
-  const contBtn = document.getElementById("summary-continue-btn");
   if (bonusReviewActive) {
     // Bonus mastered-word review — no "learn more" prompts, just done
     moreBtn.style.display = "none";
-    contBtn.style.display = "none";
   } else {
-    const learningNow = getLearningCount(currentLevel);
-    const capHit = learningNow >= LEARNING_CAP;
-    if (remaining.length > 0 && !capHit) {
-      moreBtn.style.display = "inline-block";
-      contBtn.style.display = "none";
-    } else {
-      moreBtn.style.display = "none";
-      const stillUnmastered = allWords.filter(w => isIntroduced(currentLevel, w) && !isMastered(currentLevel, w));
-      contBtn.style.display = stillUnmastered.length > 0 ? "inline-block" : "none";
-    }
+    const canAdd = remaining.length > 0 && learningCount < LEARNING_CAP;
+    moreBtn.style.display = canAdd ? "inline-block" : "none";
   }
   bonusReviewActive = false;
 
@@ -3102,8 +3105,9 @@ document.getElementById("hint-btn").onclick = () => {
 
 // ANTI-CHEAT: "Got it" on the intro card — word has been introduced, move on
 document.getElementById("intro-got-it-btn").onclick = () => {
-  // Re-queue this word immediately so it appears as a multiple choice question next
-  quizQueue.unshift(currentWord);
+  // First viewing: ask about it straight away. After a wrong answer recordResult has
+  // already re-queued it, and a second copy would come back later as a stray review.
+  if (!quizQueue.some(w => w.jp === currentWord.jp)) quizQueue.unshift(currentWord);
   nextWord();
 };
 document.getElementById("show-romaji-btn").onclick = () => {
@@ -3158,45 +3162,14 @@ document.getElementById("summary-more-btn").onclick = () => {
   sessionWordsSet = new Set(); sessionLeeches = new Set();
   introduceMoreWords();
 };
-document.getElementById("summary-continue-btn").onclick = () => {
-  showScreen("quiz-screen");
-  sessionCorrect = 0; sessionWrong = 0; sessionStreak = 0;
-  sessionWordsSet = new Set(); sessionLeeches = new Set();
-  quizQueue = buildDailyQueue(currentLevel);
-  updateQueueLabel();
-  nextWord();
-};
 
 function introduceMoreWords() {
   document.getElementById("more-btn").style.display = "none";
-  const words = vocabData[currentLevel] || BUILT_IN[currentLevel] || [];
-  const notYetIntroduced = words.filter(w => !isIntroduced(currentLevel, w));
-
-  // LEARNING CAP: respect the cap on manual introductions too
-  const currentLearning = getLearningCount(currentLevel);
-  const room = Math.max(0, LEARNING_CAP - currentLearning);
-  if (room === 0) {
-    document.getElementById("feedback").textContent = `Learning cap reached (${currentLearning} words in progress). Master some first!`;
-    document.getElementById("feedback").className = "feedback bad";
-    return;
-  }
-  const allowed = Math.min(getNewPerDay(), room);
-
-  // Same one-scene-per-batch rule as the daily auto-introduction
-  const toIntroduce = pickSceneBatch(notYetIntroduced, allowed);
-
-  toIntroduce.forEach(w => {
-    const wp = getWP(currentLevel, w);
-    wp.introduced = todayStr;
-    wp.nextReview = null; // learning phase — no SRS schedule until graduation
-    wp.srsLevel = 0;
-    wp.newWord = true;
-    setWP(currentLevel, w, wp);
-  });
+  // Another batch of new words, drilled the same way
+  const plan = getOrCreateDailyPlan(currentLevel);
+  plan.groups.push(...splitIntoGroups(introduceNewWords(currentLevel, getNewPerDay() || 5)));
   saveProgress();
-
-  // One copy each — seenCount handles the intro→multiple→type progression
-  quizQueue = toIntroduce.sort(() => Math.random() - 0.5);
+  quizQueue = buildDailyQueue(currentLevel);
   answered = false;
   updateQueueLabel();
   nextWord();
@@ -3340,7 +3313,7 @@ async function gistBackup() {
     progress: JSON.parse(localStorage.getItem(STORAGE_KEY) || "{}"),
     vocab: JSON.parse(localStorage.getItem(VOCAB_KEY) || "{}"),
     example_sentences: JSON.parse(localStorage.getItem(EXAMPLE_CACHE_KEY) || "{}"),
-    new_per_day: localStorage.getItem("jlpt_new_per_day") || "10",
+    new_per_day: String(getNewPerDay()),
     saved_at: new Date().toISOString()
   };
   const existingId = localStorage.getItem(GIST_ID_KEY);
