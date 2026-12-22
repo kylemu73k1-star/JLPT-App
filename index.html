@@ -2288,9 +2288,14 @@ function getDrillGroups(level) {
   const byJp = new Map(words.map(w => [w.jp, w]));
   const plan = getOrCreateDailyPlan(level);
   const newToday = new Set(plan.groups.flat());
-  const fresh = plan.groups
-    .map(g => g.filter(jp => byJp.has(jp) && isInLearning(level, byJp.get(jp))))
-    .filter(g => g.length);
+  const todayWords = plan.groups.flat().filter(jp => byJp.has(jp) && isInLearning(level, byJp.get(jp)));
+  // After closing and reopening, finish the words already started before showing an
+  // unseen one. A single started word gets partners, so it isn't drilled alone.
+  const started = todayWords.filter(jp => getWP(level, byJp.get(jp)).seenCount > 0);
+  const unseen = todayWords.filter(jp => !started.includes(jp));
+  const fresh = started.length === 1
+    ? splitIntoGroups([...started, ...unseen])
+    : [...splitIntoGroups(started), ...splitIntoGroups(unseen)];
   const older = words
     .filter(w => isInLearning(level, w) && !newToday.has(w.jp))
     .sort((a, b) => (getWP(level, b).correct || 0) - (getWP(level, a).correct || 0))
