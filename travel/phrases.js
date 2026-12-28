@@ -20,7 +20,7 @@ const SLOTS = {
   body: [["おなか","My stomach","お腹"],["あたま","My head","頭"],["のど","My throat","のど"],["あし","My leg or foot","足"],["ここ","Here (point to it)","ここ"]],
   drink: [["ホット コーヒー","hot coffee","ホットコーヒー"],["アイス コーヒー","iced coffee","アイスコーヒー"],["カフェラテ","caffe latte","カフェラテ"],["こうちゃ","black tea","紅茶"],["おみず","water","お水"]],
   size: [["エス","Small","S"],["エム","Medium","M"],["エル","Large","L"]],
-  stay: [["みっか","Three days","三日"],["いつか","Five days","五日"],["いっしゅうかん","One week","一週間"],["とおか","Ten days","十日"],["にしゅうかん","Two weeks","二週間"]],
+  stay: [["みっか","Three days","三日"],["いつか","Five days","五日"],["いっしゅうかん","One week","一週間"],["とおか","Ten days","十日"],["にしゅうかん","Two weeks","二週間"],["さんしゅうかん","Three weeks","三週間"],["いっかげつ","One month","一か月"]],
   airspot: [["でんしゃ の のりば","the train station","電車の乗り場"],["バスのりば","the bus stop","バス乗り場"],["タクシーのりば","the taxi rank","タクシー乗り場"],["りょうがえじょ","the money exchange","両替所"],["エーティーエム","an ATM","ATM"]],
   sheets: [["いちまい","one","一枚"],["にまい","two","二枚"],["さんまい","three","三枚"],["よんまい","four","四枚"]],
   med: [["いたみどめ","painkillers","痛み止め"],["かぜぐすり","cold medicine","風邪薬"],["いぐすり","stomach medicine","胃薬"],["ばんそうこう","sticking plasters","絆創膏"]],
@@ -129,7 +129,7 @@ const PLACES = [
   {id:"a4",en:"My bag hasn't come out",parts:"にもつ=luggage|が=(subject)|でて=coming out|きません=doesn't come",jp:"荷物が出てきません。"},
   {id:"a5",en:"A stamp in my passport, please",parts:"パスポート=passport|に=in|スタンプ=stamp|を=(object)|おねがいします=please",jp:"パスポートにスタンプをお願いします。"},
   {id:"ah1",hear:1,en:"What is the purpose of your trip?",parts:"りょこう=trip|の=(links)|もくてき=purpose|は=(topic)|なん=what|ですか=is it?",jp:"旅行の目的は何ですか？",reply:[["かんこう です","Sightseeing","観光です。"]]},
-  {id:"ah2",hear:1,en:"How long are you staying?",parts:"どのくらい=how long|たいざい=stay|しますか=will you do?",jp:"どのくらい滞在しますか？",reply:[["いっしゅうかん です","One week","一週間です。"]]}
+  {id:"ah2",hear:1,en:"How long are you staying?",parts:"どのくらい=how long|たいざい=stay|しますか=will you do?",jp:"どのくらい滞在しますか？",reply:[["いっしゅうかん です","One week","一週間です。"],["いっかげつ です","One month","一か月です。"]]}
  ]},
  {id:"taxi", kana:"タクシー", en:"Taxi driver", sub:"Where to go, cost, stopping", color:"#f2c500", group:"people",
   tips:["The back door opens and closes by itself. Leave it alone.","Have your destination ready on your phone to show the driver. No tipping."],
