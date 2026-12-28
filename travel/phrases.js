@@ -25,6 +25,8 @@ const SLOTS = {
   sheets: [["いちまい","one","一枚"],["にまい","two","二枚"],["さんまい","three","三枚"],["よんまい","four","四枚"]],
   med: [["いたみどめ","painkillers","痛み止め"],["かぜぐすり","cold medicine","風邪薬"],["いぐすり","stomach medicine","胃薬"],["ばんそうこう","sticking plasters","絆創膏"]],
   country: [["オーストラリア","Australia","オーストラリア"],["ニュージーランド","New Zealand","ニュージーランド"],["アメリカ","the USA","アメリカ"],["カナダ","Canada","カナダ"],["イギリス","the UK","イギリス"],["アイルランド","Ireland","アイルランド"],["インド","India","インド"],["シンガポール","Singapore","シンガポール"],["フィリピン","the Philippines","フィリピン"],["ドイツ","Germany","ドイツ"],["フランス","France","フランス"]],
+  gear: [["ゴープロ","a GoPro","GoPro"],["この カメラ","this camera","このカメラ"],["じどりぼう","a selfie stick","自撮り棒"],["さんきゃく","a tripod","三脚"]],
+  web: [["ユーチューブ","YouTube","YouTube"],["インスタ","Instagram","インスタ"],["ティックトック","TikTok","TikTok"],["ネット","the internet","ネット"]],
   bigsmall: [["おおきい","bigger","大きい"],["ちいさい","smaller","小さい"]]
 };
 
@@ -196,6 +198,24 @@ const PLACES = [
   {id:"gh1",hear:1,en:"No photos",parts:"さつえい=taking photos|きんし=not allowed|です=it is",jp:"撮影禁止です。",reply:[["すみません","Sorry","すみません。"]]},
   {id:"gh2",hear:1,en:"Please take off your shoes",parts:"くつ=shoes|を=(object)|ぬいで=take off|ください=please",jp:"靴を脱いでください。",reply:[["はい","Okay","はい。"]]}
  ]},
+ {id:"filming", kana:"さつえい", en:"Filming and photos", sub:"Asking before you film, GoPro, posting online", color:"#495fd1",
+  tips:["Ask before filming inside shops, restaurants, museums and temple buildings. If you see 撮影禁止 it means no photos or video. 動画禁止 means no video.","Keep strangers' faces out of close shots, and never film in hot springs, changing rooms or toilets.","In Kyoto's Gion area, private lanes ban photos and can fine you ¥10,000. Look for the signs, and don't chase or film geisha.","On train platforms, put selfie sticks and poles away."],
+  list:[
+  {id:"v1",en:"May I film here?",parts:"ここ=here|で=at|どうが=video|を=(object)|とっても=taking|いい=okay|ですか=is it?",jp:"ここで動画を撮ってもいいですか？",note:"The main one. Hold up your camera as you ask."},
+  {id:"v2",en:"May I take a photo here?",parts:"ここ=here|で=at|しゃしん=photo|を=(object)|とっても=taking|いい=okay|ですか=is it?",jp:"ここで写真を撮ってもいいですか？"},
+  {id:"v3",en:"May I use {gear}?",parts:"{gear}|を=(object)|つかっても=using|いい=okay|ですか=is it?",jp:"{gear}を使ってもいいですか？"},
+  {id:"v4",en:"May I film inside the shop?",parts:"おみせ=shop (polite)|の=(links)|なか=inside|を=(object)|とっても=taking|いい=okay|ですか=is it?",jp:"お店の中を撮ってもいいですか？"},
+  {id:"v5",en:"I'll only film the food",parts:"りょうり=food / dish|だけ=only|とります=will take",jp:"料理だけ撮ります。",note:"Puts restaurant staff at ease, because other customers won't be in it."},
+  {id:"v6",en:"Is it okay if you're in the video?",parts:"どうが=video|に=in|うつっても=appearing|だいじょうぶ=okay|ですか=is it?",jp:"動画に映っても大丈夫ですか？"},
+  {id:"v7",en:"May I put it on {web}?",parts:"{web}|に=on|のせても=posting|いい=okay|ですか=is it?",jp:"{web}に載せてもいいですか？",note:"Being allowed to film doesn't mean being allowed to post it. Ask this too if someone's face or shop is in it."},
+  {id:"v8",en:"Where am I allowed to film?",parts:"どこ=where|なら=if it's|とっても=taking|いい=okay|ですか=is it?",jp:"どこなら撮ってもいいですか？"},
+  {id:"v9",en:"Sorry, I'll stop",parts:"すみません=sorry|やめます=will stop",jp:"すみません、やめます。"},
+  {id:"v10",en:"Sorry, I'll delete it",parts:"すみません=sorry|けします=will delete",jp:"すみません、消します。"},
+  {id:"vh1",hear:1,en:"Yes, that's fine",parts:"はい=yes|いい=okay|です=it is|よ=(friendly)",jp:"はい、いいですよ。",reply:[["ありがとう ございます","Thank you","ありがとうございます。"]]},
+  {id:"vh2",hear:1,en:"That's a bit... (this means no)",parts:"それ=that|は=(topic)|ちょっと=a little...",jp:"それは、ちょっと…",reply:[["わかりました。すみません","I understand. Sorry","分かりました。すみません。"]],note:"People often don't say no directly. If you hear chotto and a pause, the answer is no."},
+  {id:"vh3",hear:1,en:"Please don't film or take photos",parts:"さつえい=filming / photos|は=(topic)|ごえんりょ=hold back (polite)|ください=please",jp:"撮影はご遠慮ください。",reply:[["すみません、やめます","Sorry, I'll stop","すみません、やめます。"]]},
+  {id:"vh4",hear:1,en:"Photos are fine, but no video",parts:"しゃしん=photo|は=(topic)|いい=okay|です=it is|が=but|どうが=video|は=(topic)|だめ=not allowed|です=it is",jp:"写真はいいですが、動画はだめです。",reply:[["わかりました。しゃしん だけ とります","I understand. I'll only take photos","分かりました。写真だけ撮ります。"]]}
+ ]},
  {id:"doctor", kana:"くすり", en:"Pharmacy and doctor", sub:"Medicine, symptoms, allergies", color:"#20a39e",
   tips:["Pharmacies usually have a sign saying 薬 or くすり.","For English help finding a doctor, call the Japan Visitor Hotline: 050-3816-2787, 24 hours."],
   list:[
@@ -233,5 +253,5 @@ const PLACES = [
   {id:"e6",en:"Where is a hospital?",parts:"びょういん=hospital|は=(topic)|どこ=where|ですか=is it?",jp:"病院はどこですか？"}
  ]}
 ];
-const ORDER = ["airport","station","restaurant","konbini","cafe","hotel","shops","sights","doctor","basics","directions","taxi","friends","help"];
+const ORDER = ["airport","station","restaurant","konbini","cafe","hotel","shops","sights","filming","doctor","basics","directions","taxi","friends","help"];
 PLACES.sort((a, b) => ORDER.indexOf(a.id) - ORDER.indexOf(b.id));
