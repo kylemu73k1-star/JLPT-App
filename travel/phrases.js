@@ -3,8 +3,29 @@
 // jp: how a Japanese person would normally write it. Used for audio and for showing staff.
 // hear:1 means staff say it to you. group: which list it sits in on the first screen.
 const SLOTS = {
-  station: [["しんじゅく","Shinjuku","新宿"],["しぶや","Shibuya","渋谷"],["とうきょう","Tokyo","東京"],["あさくさ","Asakusa","浅草"],["うえの","Ueno","上野"],["あきはばら","Akihabara","秋葉原"],["いけぶくろ","Ikebukuro","池袋"],["よこはま","Yokohama","横浜"],["きょうと","Kyoto","京都"],["しんおおさか","Shin-Osaka","新大阪"],["なんば","Namba","なんば"],["なら","Nara","奈良"],["ひろしま","Hiroshima","広島"]],
-  place: [["しんじゅく","Shinjuku","新宿"],["しぶや","Shibuya","渋谷"],["とうきょう","Tokyo","東京"],["あさくさ","Asakusa","浅草"],["うえの","Ueno","上野"],["あきはばら","Akihabara","秋葉原"],["いけぶくろ","Ikebukuro","池袋"],["よこはま","Yokohama","横浜"],["きょうと","Kyoto","京都"],["しんおおさか","Shin-Osaka","新大阪"],["なんば","Namba","なんば"],["なら","Nara","奈良"],["ひろしま","Hiroshima","広島"],["なりたくうこう","Narita Airport","成田空港"],["はねだくうこう","Haneda Airport","羽田空港"],["かんさいくうこう","Kansai Airport","関西空港"]],
+  // 4th value = heading in the dropdown. station and place stay in step: choosing one changes the other.
+  station: [
+    ["とうきょう","Tokyo","東京","Tokyo"], ["しんじゅく","Shinjuku","新宿","Tokyo"], ["しぶや","Shibuya","渋谷","Tokyo"], ["はらじゅく","Harajuku","原宿","Tokyo"], ["いけぶくろ","Ikebukuro","池袋","Tokyo"], ["うえの","Ueno","上野","Tokyo"], ["あさくさ","Asakusa","浅草","Tokyo"], ["あきはばら","Akihabara","秋葉原","Tokyo"], ["ぎんざ","Ginza","銀座","Tokyo"], ["ろっぽんぎ","Roppongi","六本木","Tokyo"], ["しながわ","Shinagawa","品川","Tokyo"], ["なかの","Nakano","中野","Tokyo"], ["きちじょうじ","Kichijoji","吉祥寺","Tokyo"], ["しもきたざわ","Shimokitazawa","下北沢","Tokyo"],
+    ["まいはま","Maihama (Disney)","舞浜","Near Tokyo"], ["よこはま","Yokohama","横浜","Near Tokyo"], ["かまくら","Kamakura","鎌倉","Near Tokyo"], ["はこねゆもと","Hakone-Yumoto","箱根湯本","Near Tokyo"], ["かわぐちこ","Kawaguchiko (Mt Fuji)","河口湖","Near Tokyo"], ["にっこう","Nikko","日光","Near Tokyo"], ["かわごえ","Kawagoe","川越","Near Tokyo"],
+    ["きょうと","Kyoto","京都","Kyoto and Nara"], ["ぎおんしじょう","Gion-Shijo","祇園四条","Kyoto and Nara"], ["ふしみいなり","Fushimi-Inari","伏見稲荷","Kyoto and Nara"], ["あらしやま","Arashiyama","嵐山","Kyoto and Nara"], ["うじ","Uji","宇治","Kyoto and Nara"], ["なら","Nara","奈良","Kyoto and Nara"],
+    ["おおさか","Osaka","大阪","Osaka and Kobe"], ["しんおおさか","Shin-Osaka (bullet train)","新大阪","Osaka and Kobe"], ["うめだ","Umeda","梅田","Osaka and Kobe"], ["なんば","Namba","なんば","Osaka and Kobe"], ["しんさいばし","Shinsaibashi","心斎橋","Osaka and Kobe"], ["てんのうじ","Tennoji","天王寺","Osaka and Kobe"], ["ユニバーサル シティ","Universal City (USJ)","ユニバーサル シティ","Osaka and Kobe"], ["さんのみや","Sannomiya (Kobe)","三宮","Osaka and Kobe"], ["ひめじ","Himeji","姫路","Osaka and Kobe"],
+    ["なごや","Nagoya","名古屋","Rest of Japan"], ["かなざわ","Kanazawa","金沢","Rest of Japan"], ["たかやま","Takayama","高山","Rest of Japan"], ["ながの","Nagano","長野","Rest of Japan"], ["ひろしま","Hiroshima","広島","Rest of Japan"], ["みやじまぐち","Miyajimaguchi (Miyajima ferry)","宮島口","Rest of Japan"], ["はかた","Hakata (Fukuoka)","博多","Rest of Japan"], ["ながさき","Nagasaki","長崎","Rest of Japan"], ["くまもと","Kumamoto","熊本","Rest of Japan"], ["かごしま ちゅうおう","Kagoshima-Chuo","鹿児島中央","Rest of Japan"], ["せんだい","Sendai","仙台","Rest of Japan"], ["はこだて","Hakodate","函館","Rest of Japan"], ["さっぽろ","Sapporo","札幌","Rest of Japan"]
+  ],
+  place: [
+    ["とうきょう","Tokyo","東京","Tokyo"], ["しんじゅく","Shinjuku","新宿","Tokyo"], ["しぶや","Shibuya","渋谷","Tokyo"], ["はらじゅく","Harajuku","原宿","Tokyo"], ["いけぶくろ","Ikebukuro","池袋","Tokyo"], ["うえの","Ueno","上野","Tokyo"], ["あさくさ","Asakusa","浅草","Tokyo"], ["あきはばら","Akihabara","秋葉原","Tokyo"], ["ぎんざ","Ginza","銀座","Tokyo"], ["ろっぽんぎ","Roppongi","六本木","Tokyo"], ["しながわ","Shinagawa","品川","Tokyo"], ["なかの","Nakano","中野","Tokyo"], ["きちじょうじ","Kichijoji","吉祥寺","Tokyo"], ["しもきたざわ","Shimokitazawa","下北沢","Tokyo"],
+    ["まいはま","Maihama (Disney)","舞浜","Near Tokyo"], ["よこはま","Yokohama","横浜","Near Tokyo"], ["かまくら","Kamakura","鎌倉","Near Tokyo"], ["はこねゆもと","Hakone-Yumoto","箱根湯本","Near Tokyo"], ["かわぐちこ","Kawaguchiko (Mt Fuji)","河口湖","Near Tokyo"], ["にっこう","Nikko","日光","Near Tokyo"], ["かわごえ","Kawagoe","川越","Near Tokyo"],
+    ["きょうと","Kyoto","京都","Kyoto and Nara"], ["ぎおんしじょう","Gion-Shijo","祇園四条","Kyoto and Nara"], ["ふしみいなり","Fushimi-Inari","伏見稲荷","Kyoto and Nara"], ["あらしやま","Arashiyama","嵐山","Kyoto and Nara"], ["うじ","Uji","宇治","Kyoto and Nara"], ["なら","Nara","奈良","Kyoto and Nara"],
+    ["おおさか","Osaka","大阪","Osaka and Kobe"], ["しんおおさか","Shin-Osaka (bullet train)","新大阪","Osaka and Kobe"], ["うめだ","Umeda","梅田","Osaka and Kobe"], ["なんば","Namba","なんば","Osaka and Kobe"], ["しんさいばし","Shinsaibashi","心斎橋","Osaka and Kobe"], ["てんのうじ","Tennoji","天王寺","Osaka and Kobe"], ["ユニバーサル シティ","Universal City (USJ)","ユニバーサル シティ","Osaka and Kobe"], ["さんのみや","Sannomiya (Kobe)","三宮","Osaka and Kobe"], ["ひめじ","Himeji","姫路","Osaka and Kobe"],
+    ["なごや","Nagoya","名古屋","Rest of Japan"], ["かなざわ","Kanazawa","金沢","Rest of Japan"], ["たかやま","Takayama","高山","Rest of Japan"], ["ながの","Nagano","長野","Rest of Japan"], ["ひろしま","Hiroshima","広島","Rest of Japan"], ["みやじまぐち","Miyajimaguchi (Miyajima ferry)","宮島口","Rest of Japan"], ["はかた","Hakata (Fukuoka)","博多","Rest of Japan"], ["ながさき","Nagasaki","長崎","Rest of Japan"], ["くまもと","Kumamoto","熊本","Rest of Japan"], ["かごしま ちゅうおう","Kagoshima-Chuo","鹿児島中央","Rest of Japan"], ["せんだい","Sendai","仙台","Rest of Japan"], ["はこだて","Hakodate","函館","Rest of Japan"], ["さっぽろ","Sapporo","札幌","Rest of Japan"],
+    ["なりたくうこう","Narita Airport","成田空港","Airports"], ["はねだくうこう","Haneda Airport","羽田空港","Airports"], ["かんさいくうこう","Kansai Airport","関西空港","Airports"], ["ふくおかくうこう","Fukuoka Airport","福岡空港","Airports"], ["しんちとせくうこう","New Chitose Airport (Sapporo)","新千歳空港","Airports"]
+  ],
+  sight: [
+    ["せんそうじ","Senso-ji temple","浅草寺","Tokyo"], ["とうきょう スカイツリー","Tokyo Skytree","東京スカイツリー","Tokyo"], ["とうきょう タワー","Tokyo Tower","東京タワー","Tokyo"], ["めいじ じんぐう","Meiji Shrine","明治神宮","Tokyo"], ["しぶや スクランブル こうさてん","Shibuya Crossing","渋谷スクランブル交差点","Tokyo"], ["とうきょう ディズニーランド","Tokyo Disneyland","東京ディズニーランド","Tokyo"],
+    ["きよみずでら","Kiyomizu-dera temple","清水寺","Kyoto and Nara"], ["ふしみいなり たいしゃ","Fushimi Inari shrine","伏見稲荷大社","Kyoto and Nara"], ["きんかくじ","Kinkaku-ji (Golden Pavilion)","金閣寺","Kyoto and Nara"], ["あらしやま の ちくりん","Arashiyama bamboo grove","嵐山の竹林","Kyoto and Nara"], ["にしき いちば","Nishiki Market","錦市場","Kyoto and Nara"], ["とうだいじ","Todai-ji (Nara's big Buddha)","東大寺","Kyoto and Nara"],
+    ["おおさかじょう","Osaka Castle","大阪城","Osaka"], ["どうとんぼり","Dotonbori","道頓堀","Osaka"], ["ユニバーサル スタジオ ジャパン","Universal Studios Japan","ユニバーサル・スタジオ・ジャパン","Osaka"],
+    ["へいわ きねん こうえん","Peace Memorial Park","平和記念公園","Hiroshima"], ["いつくしま じんじゃ","Itsukushima Shrine (Miyajima)","厳島神社","Hiroshima"]
+  ],
+  platform: [["いち","1","一"],["に","2","二"],["さん","3","三"],["よん","4","四"],["ご","5","五"],["ろく","6","六"],["なな","7","七"],["はち","8","八"],["きゅう","9","九"],["じゅう","10","十"]],
   spot: [["トイレ","the toilet","トイレ"],["えき","the station","駅"],["コンビニ","a convenience store","コンビニ"],["エーティーエム","an ATM","ATM"],["コインロッカー","a coin locker","コインロッカー"],["バスのりば","the bus stop","バス乗り場"],["でぐち","the exit","出口"]],
   near: [["トイレ","a toilet","トイレ"],["コンビニ","a convenience store","コンビニ"],["エーティーエム","an ATM","ATM"],["えき","a station","駅"],["コインロッカー","a coin locker","コインロッカー"],["くすりや","a pharmacy","薬屋"]],
   people: [["ひとり","one person","一人"],["ふたり","two people","二人"],["さんにん","three people","三人"],["よにん","four people","四人"],["ごにん","five people","五人"]],
@@ -27,6 +48,9 @@ const SLOTS = {
   country: [["オーストラリア","Australia","オーストラリア"],["ニュージーランド","New Zealand","ニュージーランド"],["アメリカ","the USA","アメリカ"],["カナダ","Canada","カナダ"],["イギリス","the UK","イギリス"],["アイルランド","Ireland","アイルランド"],["インド","India","インド"],["シンガポール","Singapore","シンガポール"],["フィリピン","the Philippines","フィリピン"],["ドイツ","Germany","ドイツ"],["フランス","France","フランス"]],
   gear: [["ゴープロ","a GoPro","GoPro"],["この カメラ","this camera","このカメラ"],["じどりぼう","a selfie stick","自撮り棒"],["さんきゃく","a tripod","三脚"]],
   web: [["ユーチューブ","YouTube","YouTube"],["インスタ","Instagram","インスタ"],["ティックトック","TikTok","TikTok"],["ネット","the internet","ネット"]],
+  alc: [["なまビール","draft beer","生ビール"],["ハイボール","whisky highball","ハイボール"],["レモン サワー","lemon sour","レモンサワー"],["にほんしゅ","sake","日本酒"],["うめしゅ","plum wine","梅酒"],["ウーロンちゃ","oolong tea (no alcohol)","ウーロン茶"],["コーラ","cola (no alcohol)","コーラ"]],
+  snack: [["やきとり","grilled chicken skewers","焼き鳥"],["からあげ","fried chicken","唐揚げ"],["えだまめ","edamame beans","枝豆"],["ギョーザ","gyoza dumplings","餃子"],["さしみ の もりあわせ","mixed sashimi","刺身の盛り合わせ"],["ポテト サラダ","potato salad","ポテトサラダ"],["おにぎり","rice ball","おにぎり"]],
+  icard: [["スイカ","a Suica","Suica"],["パスモ","a PASMO","PASMO"],["イコカ","an ICOCA","ICOCA"]],
   bigsmall: [["おおきい","bigger","大きい"],["ちいさい","smaller","小さい"]]
 };
 
@@ -44,23 +68,35 @@ const PLACES = [
   {id:"b8",en:"I understand a little Japanese",parts:"にほんご=Japanese|が=(subject)|すこし=a little|わかります=understand",jp:"日本語が少しわかります。"},
   {id:"b9",en:"Is English okay?",parts:"えいご=English|は=(topic)|だいじょうぶ=okay|ですか=is it?",jp:"英語は大丈夫ですか？",note:"Try Japanese first, then this. People relax when you ask instead of just starting in English."},
   ]},
- {id:"station", kana:"えき", en:"Train station and bus", sub:"Tickets, platforms, changing trains", color:"#f39700",
-  tips:["Staff are usually beside the ticket gates. Say sumimasen, then your question.","Keep quiet on the train and don't take phone calls. Let people off before you get on."],
+ {id:"station", kana:"えき", en:"Train station and bus", sub:"Getting places, platforms, tickets", color:"#f39700",
+  lead:"Pick your station once. Every question below changes to match.",
+  tips:["Staff are usually beside the ticket gates. Say sumimasen, then your question.","Fast trains skip stations. Check that yours stops there before you get on.","Keep quiet on the train and don't take phone calls. Let people off before you get on."],
   list:[
   {id:"s1",en:"How do I get to {station} Station?",parts:"{station}|えき=station|まで=as far as|どうやって=how|いきますか=do (I) go?",jp:"{station}駅までどうやって行きますか？"},
-  {id:"s2",en:"Does this train go to {place}?",parts:"この=this|でんしゃ=train|は=(topic)|{place}|に=to|いきますか=does it go?",jp:"この電車は{place}に行きますか？",note:"Ask someone on the platform before you board. You'll use this one a lot."},
-  {id:"s12",en:"Does this bus go to {place}?",parts:"この=this|バス=bus|は=(topic)|{place}|に=to|いきますか=does it go?",jp:"このバスは{place}に行きますか？"},
+  {id:"s5",en:"What time is the next train to {place}?",parts:"{place}|に=to|いく=go|つぎ=next|の=(links)|でんしゃ=train|は=(topic)|なんじ=what time|ですか=is it?",jp:"{place}に行く次の電車は何時ですか？"},
   {id:"s3",en:"Which platform is it for {place}?",parts:"{place}|は=(topic)|なんばんせん=which platform|ですか=is it?",jp:"{place}は何番線ですか？"},
-  {id:"s4",en:"Where do I change trains?",parts:"どこ=where|で=at|のりかえますか=do (I) change trains?",jp:"どこで乗り換えますか？"},
-  {id:"s5",en:"What time is the next train?",parts:"つぎ=next|の=(links)|でんしゃ=train|は=(topic)|なんじ=what time|ですか=is it?",jp:"次の電車は何時ですか？"},
+  {id:"s2",en:"Does this train go to {place}?",parts:"この=this|でんしゃ=train|は=(topic)|{place}|に=to|いきますか=does it go?",jp:"この電車は{place}に行きますか？",note:"Ask someone on the platform before you board. You'll use this one a lot."},
+  {id:"s13",en:"Does this train stop at {place}?",parts:"この=this|でんしゃ=train|は=(topic)|{place}|に=at|とまりますか=does it stop?",jp:"この電車は{place}に止まりますか？",note:"Ask this for express trains, which skip smaller stations."},
+  {id:"s4",en:"Where do I change trains for {place}?",parts:"{place}|に=to|いく=go|に=in order to|は=(topic)|どこ=where|で=at|のりかえますか=do (I) change trains?",jp:"{place}に行くには、どこで乗り換えますか？"},
+  {id:"s14",en:"How long does it take to {place}?",parts:"{place}|まで=as far as|どのくらい=about how long|かかりますか=does it take?",jp:"{place}までどのくらいかかりますか？"},
   {id:"s6",en:"How much is it to {place}?",parts:"{place}|まで=as far as|いくら=how much|ですか=is it?",jp:"{place}までいくらですか？"},
-  {id:"s7",en:"Where are the ticket machines?",parts:"きっぷ=ticket|うりば=sales area|は=(topic)|どこ=where|ですか=is it?",jp:"切符売り場はどこですか？"},
-  {id:"s8",en:"One ticket to {place}, please",parts:"{place}|まで=as far as|いちまい=one (ticket)|おねがいします=please",jp:"{place}まで一枚お願いします。",note:"For the staffed ticket counter, for example for the bullet train."},
-  {id:"s9",en:"I want to top up my Suica (travel card)",parts:"スイカ=Suica|を=(object)|チャージ=top up|したい=want to do|です=(polite)",jp:"Suicaをチャージしたいです。"},
+  {id:"s15",en:"What time is the last train to {place}?",parts:"{place}|まで=as far as|の=(links)|しゅうでん=last train|は=(topic)|なんじ=what time|ですか=is it?",jp:"{place}までの終電は何時ですか？",note:"Trains stop around midnight, so check this before a night out."},
+  {id:"s12",en:"Does this bus go to {place}?",parts:"この=this|バス=bus|は=(topic)|{place}|に=to|いきますか=does it go?",jp:"このバスは{place}に行きますか？"},
+  {id:"s8",en:"One ticket to {place}, please",parts:"{place}|まで=as far as|いちまい=one (ticket)|おねがいします=please",jp:"{place}まで一枚お願いします。",note:"For the staffed ticket counter."},
+  {id:"s16",en:"One reserved seat to {place}, please",parts:"{place}|まで=as far as|していせき=reserved seat|を=(object)|いちまい=one (ticket)|おねがいします=please",jp:"{place}まで指定席を一枚お願いします。",note:"For the bullet train (shinkansen)."},
   {id:"s10",en:"Is this {station} Station?",parts:"ここ=here|は=(topic)|{station}|えき=station|ですか=is it?",jp:"ここは{station}駅ですか？"},
+  {id:"s17",en:"Which station is closest to {sight}?",parts:"{sight}|に=to|いちばん=most|ちかい=close|えき=station|は=(topic)|どこ=where|ですか=is it?",jp:"{sight}に一番近い駅はどこですか？"},
+  {id:"s18",en:"Which exit is it for {sight}?",parts:"{sight}|は=(topic)|どの=which|でぐち=exit|ですか=is it?",jp:"{sight}はどの出口ですか？",note:"Big stations have dozens of exits. The right one can save you a long walk."},
+  {id:"s19",en:"How do I get here? (show your map)",parts:"ここ=here|まで=as far as|どうやって=how|いきますか=do (I) go?",jp:"ここまでどうやって行きますか？",note:"Use this when your station isn't in the list."},
+  {id:"s7",en:"Where are the ticket machines?",parts:"きっぷ=ticket|うりば=sales area|は=(topic)|どこ=where|ですか=is it?",jp:"切符売り場はどこですか？"},
+  {id:"s20",en:"I want to buy {icard} card",parts:"{icard}|を=(object)|かいたい=want to buy|です=(polite)",jp:"{icard}を買いたいです。",note:"A tap card for trains, buses and convenience stores. Suica and PASMO are sold around Tokyo, ICOCA around Osaka and Kyoto, and any of them works in most big cities. Bring cash. Welcome Suica, the visitor version, stops working after 28 days, so get a regular one for a longer stay."},
+  {id:"s21",en:"Where can I buy {icard} card?",parts:"{icard}|は=(topic)|どこ=where|で=at|かえますか=can (I) buy?",jp:"{icard}はどこで買えますか？"},
+  {id:"s9",en:"I want to top up my travel card",parts:"スイカ=Suica|を=(object)|チャージ=top up|したい=want to do|です=(polite)",jp:"Suicaをチャージしたいです。"},
   {id:"s11",en:"Excuse me, I can't get out (gate won't open)",parts:"すみません=excuse me|でられません=can't get out",jp:"すみません、出られません。",note:"Say it to the staff window beside the gates and hold up your ticket or card."},
-  {id:"sh1",hear:1,en:"It's platform 3",parts:"さんばんせん=platform 3|です=it is",jp:"三番線です。",reply:[["ありがとう ございます","Thank you","ありがとうございます。"]],note:"Listen for the number before bansen. 1 ichi, 2 ni, 3 san, 4 yon, 5 go."},
-  {id:"sh2",hear:1,en:"Please change trains at Ueno",parts:"うえの=Ueno|で=at|のりかえて=change trains|ください=please",jp:"上野で乗り換えてください。",reply:[["うえの です ね。ありがとう ございます","Ueno, right? Thank you","上野ですね。ありがとうございます。"]],note:"Repeating the place back with desu ne checks you heard it right."},
+  {id:"sh1",hear:1,en:"It's platform {platform}",parts:"{platform}|ばんせん=platform number|です=it is",jp:"{platform}番線です。",reply:[["ありがとう ございます","Thank you","ありがとうございます。"]],note:"Listen for the number before bansen. Change it in the dropdown to practise hearing them."},
+  {id:"sh2",hear:1,en:"Please change trains at {place}",parts:"{place}|で=at|のりかえて=change trains|ください=please",jp:"{place}で乗り換えてください。",reply:[["{place} です ね。ありがとう ございます","{place}, right? Thank you","{place}ですね。ありがとうございます。"]],note:"Repeating the place back with desu ne checks you heard it right."},
+  {id:"sh5",hear:1,en:"It doesn't stop at {place}",parts:"{place}|に=at|は=(topic)|とまりません=doesn't stop",jp:"{place}には止まりません。",reply:[["わかりました。ありがとう ございます","I understand. Thank you","分かりました。ありがとうございます。"]],note:"Masen at the end means no. Wait for a slower train."},
+  {id:"sh6",hear:1,en:"It's the platform on the other side",parts:"はんたいがわ=opposite side|の=(links)|ホーム=platform|です=it is",jp:"反対側のホームです。",reply:[["ありがとう ございます","Thank you","ありがとうございます。"]]},
   {id:"sh3",hear:1,en:"The next stop is {station}",parts:"つぎ=next|は=(topic)|{station}|です=it is",jp:"次は、{station}です。",note:"Train announcement. Catch tsugi wa, then the name."},
   {id:"sh4",hear:1,en:"A train is about to arrive",parts:"まもなく=soon|でんしゃ=train|が=(subject)|まいります=is coming (very polite)",jp:"まもなく、電車がまいります。",note:"Platform announcement. Stand behind the yellow line."}
  ]},
@@ -68,6 +104,7 @@ const PLACES = [
   tips:["Have the place open on your map and show it. Pointing at a map beats a perfect sentence.","Listen for just one word: migi (right), hidari (left) or massugu (straight)."],
   list:[
   {id:"d1",en:"Where is {spot}?",parts:"{spot}|は=(topic)|どこ=where|ですか=is it?",jp:"{spot}はどこですか？"},
+  {id:"d8",en:"How do I get to {sight}?",parts:"{sight}|まで=as far as|どうやって=how|いきますか=do (I) go?",jp:"{sight}までどうやって行きますか？"},
   {id:"d2",en:"I want to go here (show your map)",parts:"ここ=here|に=to|いきたい=want to go|です=(polite)",jp:"ここに行きたいです。"},
   {id:"d3",en:"Please tell me the way",parts:"みち=way / road|を=(object)|おしえて=tell / teach|ください=please",jp:"道を教えてください。"},
   {id:"d4",en:"Is there {near} near here?",parts:"この=this|ちかく=nearby area|に=in|{near}|は=(topic)|ありますか=is there?",jp:"この近くに{near}はありますか？"},
@@ -79,7 +116,7 @@ const PLACES = [
   {id:"dh3",hear:1,en:"Turn left, please",parts:"ひだり=left|に=to|まがって=turn|ください=please",jp:"左に曲がってください。",reply:[["ひだり です ね。ありがとう ございます","Left, yes? Thank you","左ですね。ありがとうございます。"]]},
   {id:"dh4",hear:1,en:"It's right over there",parts:"すぐ=right / just|そこ=there|です=it is",jp:"すぐそこです。"}
  ]},
- {id:"restaurant", kana:"レストラン", en:"Restaurant", sub:"Ordering, what you like, paying", color:"#e5171f",
+ {id:"restaurant", kana:"レストラン", en:"Restaurant", sub:"Ordering, what you like, paying", color:"#f2555b",
   tips:["To call staff, say sumimasen clearly. It isn't rude. Some places have a button on the table or a tablet instead.","No tipping. Often you take the bill to the till by the door and pay there."],
   list:[
   {id:"r1",en:"Table for {people}",parts:"{people}|です=it is",jp:"{people}です。",note:"Hold up fingers at the same time."},
@@ -104,7 +141,32 @@ const PLACES = [
   {id:"rh4",hear:1,en:"Are you paying together?",parts:"おかいけい=bill|は=(topic)|ごいっしょ=together (polite)|ですか=is it?",jp:"お会計はご一緒ですか？",reply:[["いっしょ で おねがいします","Together, please","一緒でお願いします。"],["べつべつ で おねがいします","Separately, please","別々でお願いします。"]]},
   {id:"rh5",hear:1,en:"Please wait a moment",parts:"しょうしょう=a moment (very polite)|おまち=waiting (polite)|ください=please",jp:"少々お待ちください。",reply:[["はい","Okay","はい。"]]}
  ]},
- {id:"konbini", kana:"コンビニ", en:"Convenience store", sub:"FamilyMart, 7-Eleven, Lawson", color:"#009b4a",
+ {id:"izakaya", kana:"いざかや", en:"Izakaya", sub:"Japanese pub: drinks, sharing food", color:"#e0668f",
+  tips:["A small starter you didn't order (otooshi) usually arrives and is added to the bill, often a few hundred yen each. It's a table charge, not a scam.","Order drinks first, then a few dishes at a time to share. Wait for everyone's drink and say kanpai before you sip.","The drinking age is 20. Carry ID.","Don't follow people on the street who offer you cheap drinks. Choose the place yourself."],
+  list:[
+  {id:"i1",en:"{people}, is there room?",parts:"{people}|です=it is|が=(softens the question)|はいれますか=can (we) come in?",jp:"{people}ですが、入れますか？",note:"Say it at the door and hold up fingers."},
+  {id:"i2",en:"{alc}, {count} please",parts:"{alc}|を=(object)|{count}|ください=please give me",jp:"{alc}を{count}ください。"},
+  {id:"i3",en:"{snack}, {count} please",parts:"{snack}|を=(object)|{count}|ください=please give me",jp:"{snack}を{count}ください。"},
+  {id:"i4",en:"Same again, please (another drink)",parts:"おかわり=another one|を=(object)|おねがいします=please",jp:"おかわりをお願いします。",note:"Hold up your empty glass."},
+  {id:"i5",en:"What do you recommend?",parts:"おすすめ=recommendation|は=(topic)|なん=what|ですか=is it?",jp:"おすすめは何ですか？"},
+  {id:"i6",en:"Cheers!",parts:"かんぱい=cheers",jp:"乾杯！"},
+  {id:"i7",en:"Do you have all-you-can-drink?",parts:"のみほうだい=all you can drink|は=(topic)|ありますか=is there?",jp:"飲み放題はありますか？"},
+  {id:"i8",en:"How much is the starter charge?",parts:"おとおし=starter charge|は=(topic)|いくら=how much|ですか=is it?",jp:"お通しはいくらですか？"},
+  {id:"i9",en:"I don't drink alcohol",parts:"おさけ=alcohol|は=(topic)|のめません=can't drink",jp:"お酒は飲めません。",note:"Then order an oolong tea or a cola. Nobody minds."},
+  {id:"i10",en:"Small plates for sharing, please",parts:"とりざら=sharing plates|を=(object)|おねがいします=please",jp:"取り皿をお願いします。"},
+  {id:"i11",en:"Do you have non-smoking seats?",parts:"きんえんせき=non-smoking seat|は=(topic)|ありますか=is there?",jp:"禁煙席はありますか？",note:"Some small izakaya still allow smoking."},
+  {id:"i12",en:"What time is last order?",parts:"ラスト オーダー=last order|は=(topic)|なんじ=what time|ですか=is it?",jp:"ラストオーダーは何時ですか？"},
+  {id:"i13",en:"The bill, please",parts:"おかいけい=bill|を=(object)|おねがいします=please",jp:"お会計をお願いします。"},
+  {id:"i14",en:"Can I use a card?",parts:"カード=card|は=(topic)|つかえますか=can (I) use?",jp:"カードは使えますか？"},
+  {id:"i15",en:"Said to staff as you leave (thanks for the meal)",parts:"ごちそうさま=thanks for the meal|でした=(polite, past)",jp:"ごちそうさまでした。"},
+  {id:"ih1",hear:1,en:"How many people?",parts:"なんめい=how many people|さま=(polite)|ですか=is it?",jp:"何名様ですか？",reply:[["{people} です","{people}","{people}です。"]]},
+  {id:"ih2",hear:1,en:"Sorry, we're full",parts:"もうしわけ ありません=very sorry|まんせき=full|です=it is",jp:"申し訳ありません、満席です。",reply:[["わかりました。ありがとう ございます","I understand. Thank you","分かりました。ありがとうございます。"]]},
+  {id:"ih3",hear:1,en:"Is the counter okay?",parts:"カウンター=counter seats|でも=even|よろしい=okay (polite)|ですか=is it?",jp:"カウンターでもよろしいですか？",reply:[["はい、だいじょうぶ です","Yes, that's fine","はい、大丈夫です。"]]},
+  {id:"ih4",hear:1,en:"What would you like to drink first?",parts:"さき=first|に=(when)|おのみもの=drinks (polite)|は=what about?",jp:"先にお飲み物は？",reply:[["{alc} を {count} ください","{alc}, {count} please","{alc}を{count}ください。"]],note:"Drinks are nearly always asked about first. Listen for nomimono."},
+  {id:"ih5",hear:1,en:"It's last orders",parts:"ラスト オーダー=last order|です=it is",jp:"ラストオーダーです。",reply:[["だいじょうぶ です","I'm fine, thanks","大丈夫です。"],["おかわり を おねがいします","Same again, please","おかわりをお願いします。"]]},
+  {id:"ih6",hear:1,en:"There's a two-hour limit",parts:"にじかん=two hours|せい=system|です=it is",jp:"二時間制です。",reply:[["はい、わかりました","Okay, understood","はい、分かりました。"]],note:"Common on busy nights and with all-you-can-drink."}
+ ]},
+ {id:"konbini", kana:"コンビニ", en:"Convenience store", sub:"FamilyMart, 7-Eleven, Lawson", color:"#23b566",
   tips:["Staff ask the same few questions every time. Look through them before you go in.","Irasshaimase just means welcome. You don't answer it. A small nod is plenty.","If there is a small tray at the till, put your cash on it, not in their hand."],
   list:[
   {id:"k1",en:"{hot}, {count} please",parts:"{hot}|を=(object)|{count}|ください=please give me",jp:"{hot}を{count}ください。",note:"Hot food sits in the case beside the till. Ask for it when you pay."},
@@ -137,6 +199,7 @@ const PLACES = [
   tips:["The back door opens and closes by itself. Leave it alone.","Have your destination ready on your phone to show the driver. No tipping."],
   list:[
   {id:"t1",en:"To {place}, please",parts:"{place}|まで=as far as|おねがいします=please",jp:"{place}までお願いします。"},
+  {id:"t8",en:"To {sight}, please",parts:"{sight}|まで=as far as|おねがいします=please",jp:"{sight}までお願いします。"},
   {id:"t2",en:"To here, please (show your map)",parts:"ここ=here|まで=as far as|おねがいします=please",jp:"ここまでお願いします。"},
   {id:"t3",en:"Please stop here",parts:"ここ=here|で=at|とめて=stop|ください=please",jp:"ここで止めてください。"},
   {id:"t4",en:"About how much will it cost?",parts:"いくら=how much|ぐらい=about|かかりますか=will it take?",jp:"いくらぐらいかかりますか？"},
@@ -198,7 +261,7 @@ const PLACES = [
   {id:"gh1",hear:1,en:"No photos",parts:"さつえい=taking photos|きんし=not allowed|です=it is",jp:"撮影禁止です。",reply:[["すみません","Sorry","すみません。"]]},
   {id:"gh2",hear:1,en:"Please take off your shoes",parts:"くつ=shoes|を=(object)|ぬいで=take off|ください=please",jp:"靴を脱いでください。",reply:[["はい","Okay","はい。"]]}
  ]},
- {id:"filming", kana:"さつえい", en:"Filming and photos", sub:"Asking before you film, GoPro, posting online", color:"#495fd1",
+ {id:"filming", kana:"さつえい", en:"Filming and photos", sub:"Asking before you film, GoPro, posting online", color:"#8593ea",
   tips:["Ask before filming inside shops, restaurants, museums and temple buildings. If you see 撮影禁止 it means no photos or video. 動画禁止 means no video.","Keep strangers' faces out of close shots, and never film in hot springs, changing rooms or toilets.","In Kyoto's Gion area, private lanes ban photos and can fine you ¥10,000. Look for the signs, and don't chase or film geisha.","On train platforms, put selfie sticks and poles away."],
   list:[
   {id:"v1",en:"May I film here?",parts:"ここ=here|で=at|どうが=video|を=(object)|とっても=taking|いい=okay|ですか=is it?",jp:"ここで動画を撮ってもいいですか？",note:"The main one. Hold up your camera as you ask."},
@@ -242,7 +305,7 @@ const PLACES = [
   {id:"fh1",hear:1,en:"Where are you from?",parts:"どこ=where|から=from|きましたか=did you come?",jp:"どこから来ましたか？",reply:[["アメリカ から きました","I'm from the USA (swap in your country above)","アメリカから来ました。"]]},
   {id:"fh2",hear:1,en:"Your Japanese is good!",parts:"にほんご=Japanese|が=(subject)|じょうず=good at|です=(polite)|ね=isn't it",jp:"日本語が上手ですね。",reply:[["いいえ、まだまだ です","No, I've a long way to go","いいえ、まだまだです。"]]}
  ]},
- {id:"help", kana:"たすけて", en:"Police and emergencies", sub:"Lost things, getting help", color:"#d6336c", group:"people",
+ {id:"help", kana:"たすけて", en:"Police and emergencies", sub:"Lost things, getting help", color:"#f0508a", group:"people",
   tips:["Police 110. Ambulance and fire 119. Both are free calls.","Japan Visitor Hotline, English, 24 hours: 050-3816-2787 (+81-50-3816-2787 from a foreign SIM).","Lost something? Ask at the station office or the nearest police box (kouban). Things get handed in a lot."],
   list:[
   {id:"e1",en:"Please help me",parts:"たすけて=help|ください=please",jp:"助けてください。",note:"For real emergencies. For small problems use sumimasen."},
@@ -253,5 +316,5 @@ const PLACES = [
   {id:"e6",en:"Where is a hospital?",parts:"びょういん=hospital|は=(topic)|どこ=where|ですか=is it?",jp:"病院はどこですか？"}
  ]}
 ];
-const ORDER = ["airport","station","restaurant","konbini","cafe","hotel","shops","sights","filming","doctor","basics","directions","taxi","friends","help"];
+const ORDER = ["airport","station","restaurant","izakaya","konbini","cafe","hotel","shops","sights","filming","doctor","basics","directions","taxi","friends","help"];
 PLACES.sort((a, b) => ORDER.indexOf(a.id) - ORDER.indexOf(b.id));
