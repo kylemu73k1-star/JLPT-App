@@ -1,3 +1,4 @@
+// No longer used: the phrases are now inside index.html. Kept only for phones still holding the previous page.
 // Phrase data for Japan Trip Phrases.
 // parts: "kana=gloss" chunks split by |.  {slot} is a swappable word (see SLOTS).
 // jp: how a Japanese person would normally write it. Used for audio and for showing staff.

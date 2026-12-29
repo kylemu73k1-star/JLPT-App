@@ -1,8 +1,8 @@
 // Japan trip phrases: keeps the whole app on the phone so it works with no internet.
-const CACHE = "jptrip-v1";
-const FILES = ["./", "index.html", "phrases.js", "manifest.json", "icon-192.png", "icon-512.png"];
+const CACHE = "jptrip-v2";
+const FILES = ["./", "index.html", "manifest.json", "icon-192.png", "icon-512.png"];
 self.addEventListener("install", e => {
-  e.waitUntil(caches.open(CACHE).then(c => c.addAll(FILES)).then(() => self.skipWaiting()));
+  e.waitUntil(caches.open(CACHE).then(c => c.addAll(FILES.map(f => new Request(f, { cache: "reload" })))).then(() => self.skipWaiting()));
 });
 self.addEventListener("activate", e => {
   e.waitUntil(caches.keys()
@@ -15,7 +15,7 @@ self.addEventListener("fetch", e => {
   e.respondWith((async () => {
     const cache = await caches.open(CACHE);
     const saved = await cache.match(e.request, { ignoreSearch: true });
-    const net = fetch(e.request).then(r => { if (r.ok) cache.put(e.request, r.clone()); return r; });
+    const net = fetch(e.request.url, { cache: "no-cache" }).then(r => { if (r.ok) cache.put(e.request, r.clone()); return r; });
     if (!saved) return net;
     net.catch(() => {});
     const slow = new Promise(r => setTimeout(() => r(saved), 3000));
