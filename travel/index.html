@@ -149,6 +149,7 @@ const SLOTS = {
   purpose: [["かんこう","Sightseeing","観光"],["ともだち に あう ため","To see friends","友達に会うため"],["かぞく に あう ため","To see family","家族に会うため"],["しごと","Work","仕事"],["りゅうがく","Study","留学"],["のりつぎ","Changing flights","乗り継ぎ"]],
   staying: [["ホテル","A hotel","ホテル"],["ホステル","A hostel","ホステル"],["りょかん","A traditional inn","旅館"],["ともだち の いえ","A friend's house","友達の家"],["かぞく の いえ","A family member's house","家族の家"],["ここ","Here (show your booking)","ここ"]],
   since: [["きょう","today","今日"],["きのう","yesterday","昨日"],["おととい","the day before yesterday","おととい"],["みっか まえ","three days ago","三日前"],["いっしゅうかん まえ","a week ago","一週間前"]],
+  side: [["みぎがわ","right side","右側"],["ひだりがわ","left side","左側"]],
   bigsmall: [["おおきい","bigger","大きい"],["ちいさい","smaller","小さい"]]
 };
 
@@ -215,6 +216,28 @@ const PLACES = [
   {id:"dh2",hear:1,en:"Go straight, please",parts:"まっすぐ=straight|いって=go|ください=please",jp:"まっすぐ行ってください。",reply:[["まっすぐ です ね。ありがとう ございます","Straight, yes? Thank you","まっすぐですね。ありがとうございます。"]]},
   {id:"dh3",hear:1,en:"Turn left, please",parts:"ひだり=left|に=to|まがって=turn|ください=please",jp:"左に曲がってください。",reply:[["ひだり です ね。ありがとう ございます","Left, yes? Thank you","左ですね。ありがとうございます。"]]},
   {id:"dh4",hear:1,en:"It's right over there",parts:"すぐ=right / just|そこ=there|です=it is",jp:"すぐそこです。",reply:[["ありがとう ございます", "Thank you", "ありがとうございます。"]]}
+ ]},
+ {id:"ontrain", kana:"でんしゃ", en:"On the train", sub:"Can I sit here, getting off, bullet train", color:"#6cc3d5",
+  tips:["Priority seats (優先席) are for older, pregnant, injured or disabled people. Give yours up if someone needs it.","Wear your backpack on your front, or put it on the rack, when it's busy.","Don't eat on ordinary city trains. Eating on the bullet train is fine.","Some carriages are women-only at busy times. Look for the pink signs on the platform and doors.","Very large suitcases (over 160 cm, adding all three sides) need a special seat booking on some bullet trains. Ask when you buy your ticket."],
+  list:[
+  {id:"o1",en:"Can I sit here?",parts:"ここ=here|に=at|すわっても=sitting|いい=okay|ですか=is it?",jp:"ここに座ってもいいですか？"},
+  {id:"o2",en:"Is this seat free?",parts:"この=this|せき=seat|は=(topic)|あいて=open|いますか=is it?",jp:"この席は空いていますか？"},
+  {id:"o3",en:"Excuse me, I'm getting off",parts:"すみません=excuse me|おります=getting off",jp:"すみません、降ります。",note:"The one to know on a packed train. Say it as the doors open and people will make room."},
+  {id:"o4",en:"Please, have my seat",parts:"どうぞ=please, go ahead|すわって=sit|ください=please",jp:"どうぞ、座ってください。"},
+  {id:"o5",en:"Is the next stop {station}?",parts:"つぎ=next|は=(topic)|{station}|ですか=is it?",jp:"次は{station}ですか？"},
+  {id:"o6",en:"How many more stops to {station}?",parts:"{station}|まで=as far as|あと=remaining|いくつ=how many|ですか=is it?",jp:"{station}まであといくつですか？"},
+  {id:"o7",en:"Please tell me when we get to {station}",parts:"{station}|に=at|ついたら=when (we) arrive|おしえて=tell / teach|ください=please",jp:"{station}に着いたら教えてください。"},
+  {id:"o8",en:"Which station is this?",parts:"ここ=here|は=(topic)|どの=which|えき=station|ですか=is it?",jp:"ここはどの駅ですか？"},
+  {id:"o9",en:"May I put my bag here?",parts:"にもつ=luggage|を=(object)|ここ=here|に=at|おいても=putting|いい=okay|ですか=is it?",jp:"荷物をここに置いてもいいですか？"},
+  {id:"o10",en:"I think this is my seat",parts:"すみません=excuse me|ここ=here|は=(topic)|わたし=I / me|の=(links)|せき=seat|だと=that it is|おもいます=think",jp:"すみません、ここは私の席だと思います。",note:"For reserved seats. Show your ticket as you say it."},
+  {id:"o11",en:"May I put my seat back?",parts:"せき=seat|を=(object)|たおしても=reclining|いい=okay|ですか=is it?",jp:"席を倒してもいいですか？",note:"Polite to ask the person behind you on the bullet train."},
+  {id:"o12",en:"Where is the toilet?",parts:"トイレ=toilet|は=(topic)|どこ=where|ですか=is it?",jp:"トイレはどこですか？"},
+  {id:"oh1",hear:1,en:"Go ahead",parts:"どうぞ=please, go ahead",jp:"どうぞ。",reply:[["ありがとう ございます","Thank you","ありがとうございます。"]],note:"The yes answer to Can I sit here?"},
+  {id:"oh2",hear:1,en:"Sorry, it's taken",parts:"すみません=sorry|あいて=open|いません=isn't",jp:"すみません、空いていません。",reply:[["わかりました。すみません","I understand. Sorry","分かりました。すみません。"]]},
+  {id:"oh3",hear:1,en:"Are you getting off?",parts:"おりますか=getting off?",jp:"降りますか？",reply:[["はい、おります","Yes, I'm getting off","はい、降ります。"],["いいえ、どうぞ","No, go ahead (let them past)","いいえ、どうぞ。"]]},
+  {id:"oh4",hear:1,en:"May I see your ticket?",parts:"きっぷ=ticket|を=(object)|はいけん=look at (very polite)|します=will do",jp:"切符を拝見します。",reply:[["はい、どうぞ","Here you are","はい、どうぞ。"]]},
+  {id:"oh5",hear:1,en:"We will soon arrive at {station}",parts:"まもなく=soon|{station}|です=it is",jp:"まもなく、{station}です。",note:"Train announcement. Get your things ready."},
+  {id:"oh6",hear:1,en:"The doors open on the {side}",parts:"おでぐち=exit (polite)|は=(topic)|{side}|です=it is",jp:"お出口は{side}です。",note:"Train announcement. Head for that side."}
  ]},
  {id:"restaurant", kana:"レストラン", en:"Restaurant", sub:"Ordering, what you like, paying", color:"#f2555b",
   tips:["To call staff, say sumimasen clearly. It isn't rude. Some places have a button on the table or a tablet instead.","No tipping. Often you take the bill to the till by the door and pay there."],
@@ -419,7 +442,7 @@ const PLACES = [
   {id:"e6",en:"Where is a hospital?",parts:"びょういん=hospital|は=(topic)|どこ=where|ですか=is it?",jp:"病院はどこですか？"}
  ]}
 ];
-const ORDER = ["airport","station","restaurant","izakaya","konbini","cafe","hotel","shops","sights","filming","doctor","basics","directions","taxi","friends","help"];
+const ORDER = ["airport","station","ontrain","restaurant","izakaya","konbini","cafe","hotel","shops","sights","filming","doctor","basics","directions","taxi","friends","help"];
 PLACES.sort((a, b) => ORDER.indexOf(a.id) - ORDER.indexOf(b.id));
 </script>
 <script>
