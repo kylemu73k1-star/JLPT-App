@@ -57,8 +57,10 @@ article h3{margin:0 0 8px;font-size:17px;line-height:1.35}
 .acts .play{background:var(--ink);color:var(--bg);border-color:var(--ink);font-weight:700}
 .ans{margin:14px 0 0;padding:14px 16px;background:var(--ink);color:var(--bg);border-radius:8px}
 .ans p{margin:0 0 4px;font-size:15px;font-weight:700}
-.ans button{display:block;width:100%;text-align:left;padding:8px 0}
-.ans button+button{border-top:1px solid color-mix(in srgb,var(--bg) 35%,transparent)}
+.ans .one{padding:8px 0}
+.ans .one+.one{border-top:1px solid color-mix(in srgb,var(--bg) 35%,transparent);margin-top:8px;padding-top:14px}
+.ans .acts button{background:transparent;color:var(--bg);border-color:var(--bg)}
+.ans .acts .play{background:var(--bg);color:var(--ink)}
 .ans b{font-size:26px;display:block;line-height:1.25}
 .ans small{font-size:16px}
 dialog{border:0;padding:24px;width:100%;max-width:100%;height:100%;max-height:100%;background:#fdfdfb;color:#15181a}
@@ -144,18 +146,18 @@ function speak(t,rate=.9){
 
 // ---- phrase list ----
 function answers(x){
-  return x.reply?`<div class="ans"><p>${x.reply.length>1?"You say back (pick one)":"You say back"}</p>${x.reply.map(a=>a.map((t,i)=>fill(t,i))).map(([k,e,j])=>`<button data-say="${esc(j)}"><b>${esc(S.romaji?sayRom(k):k)}</b><small>${S.romaji?`<span lang="ja">${esc(k)}</span> · `:""}${esc(e)}</small></button>`).join("")}</div>`:"";
+  return x.reply?`<div class="ans"><p>${x.reply.length>1?"You say back (pick one)":"You say back"}</p>${x.reply.map(a=>a.map((t,i)=>fill(t,i))).map(([k,e,j])=>`<div class="one"><b>${esc(S.romaji?sayRom(k):k)}</b><small>${S.romaji?`<span lang="ja">${esc(k)}</span> · `:""}${esc(e)}</small><div class="acts"><button class="play" data-say="${esc(j)}">Play your answer</button><button data-slow="${esc(j)}">Slow</button></div></div>`).join("")}</div>`:"";
 }
 function options(n){
   const o=SLOTS[n].map((o,i)=>[o[3],`<option value="${i}"${i===(S.slot[n]||0)?" selected":""}>${esc(o[1])}</option>`]);
   return o[0][0]?[...new Set(o.map(a=>a[0]))].map(g=>`<optgroup label="${g}">${o.filter(a=>a[0]===g).map(a=>a[1]).join("")}</optgroup>`).join(""):o.map(a=>a[1]).join("");
 }
 function acts(x,s,sel=true){
-  return `<div class="acts"><button class="play" data-say="${esc(fill(x.jp,2,s))}">Play</button><button data-slow="${esc(fill(x.jp,2,s))}">Slow</button>`+
+  return `<div class="acts"><button class="play" data-say="${esc(fill(x.jp,2,s))}">${x.hear?"Play what they say":"Play"}</button><button data-slow="${esc(fill(x.jp,2,s))}">Slow</button>`+
   (x.hear?"":`<button data-big="${x.id}">Show big</button>`)+
   (sel?slotsOf(x).map(n=>`<select data-slot="${n}" id="sl-${x.id}-${n}" aria-label="Change word">${options(n)}</select>`).join(""):"")+`</div>`;
 }
-const item=x=>`<article${x.hear?` class="hear" style="--c:${ALL[x.id].place.color}"`:""}>${x.hear?`<p class="tag">They say</p>`:""}<h3>${esc(fill(x.en,1))}</h3>${partsHTML(x)}${x.note?`<p class="note">${esc(x.note)}</p>`:""}${answers(x)}${acts(x)}</article>`;
+const item=x=>`<article${x.hear?` class="hear" style="--c:${ALL[x.id].place.color}"`:""}>${x.hear?`<p class="tag">They say</p>`:""}<h3>${esc(fill(x.en,1))}</h3>${partsHTML(x)}${x.note?`<p class="note">${esc(x.note)}</p>`:""}${x.hear?acts(x)+answers(x):acts(x)}</article>`;
 let cur=null;
 function home(){
   const row=p=>`<a class="row" href="#${p.id}" style="--k:${p.color}"><b>${esc(p.en)}</b><small>${esc(p.sub||"")}</small></a>`;
@@ -175,7 +177,7 @@ function draw(){
   $("skana").textContent=p.kana+"  "+romaji(p.kana);$("sen").textContent=p.en;
   $("rom").textContent=S.romaji?"Hide romaji":"Show romaji";
   const say=p.list.filter(x=>!x.hear),hear=p.list.filter(x=>x.hear);
-  $("list").innerHTML=(hear.length?`<button class="jump" id="jump">What they'll say, and how to answer</button>`:"")+`<h2>You say</h2>${p.lead?`<p class="sub">${esc(p.lead)}</p>`:""}`+say.map(item).join("")+(hear.length?`<h2 id="hear">What they'll say to you</h2><p class="sub">Listen for the big words. Your answer is in the filled box. Tap it to hear it.</p>`+hear.map(item).join(""):"")+`<h2>Good manners here</h2><ul class="tips">${p.tips.map(t=>`<li>${esc(t)}</li>`).join("")}</ul>`;
+  $("list").innerHTML=(hear.length?`<button class="jump" id="jump">What they'll say, and how to answer</button>`:"")+`<h2>You say</h2>${p.lead?`<p class="sub">${esc(p.lead)}</p>`:""}`+say.map(item).join("")+(hear.length?`<h2 id="hear">What they'll say to you</h2><p class="sub">Listen for the big words. Your answer is in the filled box, with its own play button.</p>`+hear.map(item).join(""):"")+`<h2>Good manners here</h2><ul class="tips">${p.tips.map(t=>`<li>${esc(t)}</li>`).join("")}</ul>`;
 }
 document.addEventListener("click",e=>{if(e.target.id==="jump")$("hear").scrollIntoView()});
 const redraw=()=>cur?draw():search();
