@@ -28,7 +28,7 @@ const SLOTS = {
   platform: [["いち","1","一"],["に","2","二"],["さん","3","三"],["よん","4","四"],["ご","5","五"],["ろく","6","六"],["なな","7","七"],["はち","8","八"],["きゅう","9","九"],["じゅう","10","十"]],
   spot: [["トイレ","the toilet","トイレ"],["えき","the station","駅"],["コンビニ","a convenience store","コンビニ"],["エーティーエム","an ATM","ATM"],["コインロッカー","a coin locker","コインロッカー"],["バスのりば","the bus stop","バス乗り場"],["でぐち","the exit","出口"]],
   near: [["トイレ","a toilet","トイレ"],["コンビニ","a convenience store","コンビニ"],["エーティーエム","an ATM","ATM"],["えき","a station","駅"],["コインロッカー","a coin locker","コインロッカー"],["くすりや","a pharmacy","薬屋"]],
-  people: [["ひとり","one person","一人"],["ふたり","two people","二人"],["さんにん","three people","三人"],["よにん","four people","四人"],["ごにん","five people","五人"]],
+  people: [["ひとり","one person","一人"],["ふたり","two people","二人"],["さんにん","three people","三人"],["よにん","four people","四人"],["ごにん","five people","五人"],["ろくにん","six people","六人"],["ななにん","seven people","七人"],["はちにん","eight people","八人"]],
   item: [["これ","this","これ"],["おみず","water","お水"],["なまビール","a draft beer","生ビール"],["おちゃ","tea","お茶"],["コーラ","a cola","コーラ"],["メニュー","the menu","メニュー"]],
   count: [["ひとつ","one","一つ"],["ふたつ","two","二つ"],["みっつ","three","三つ"],["よっつ","four","四つ"]],
   food: [["ラーメン","ramen","ラーメン"],["おすし","sushi","お寿司"],["やきにく","grilled meat (yakiniku)","焼肉"],["ぎゅうにく","beef","牛肉"],["とりにく","chicken","鶏肉"],["さかな","fish","魚"],["からいもの","spicy food","辛いもの"],["あまいもの","sweet things","甘いもの"]],
@@ -36,21 +36,24 @@ const SLOTS = {
   allergy: [["えび","prawns","えび"],["かに","crab","かに"],["たまご","egg","卵"],["ナッツ","nuts","ナッツ"],["にゅうせいひん","dairy","乳製品"],["こむぎ","wheat","小麦"],["そば","buckwheat (soba)","そば"]],
   hot: [["ファミチキ","Famichiki (fried chicken)","ファミチキ"],["にくまん","pork bun","肉まん"],["フランクフルト","sausage on a stick","フランクフルト"]],
   cutlery: [["おはし","chopsticks","お箸"],["スプーン","a spoon","スプーン"],["フォーク","a fork","フォーク"]],
-  pay: [["スイカ","Suica","Suica"],["カード","card","カード"],["げんきん","cash","現金"]],
+  pay: [["スイカ","Suica","Suica"],["カード","card","カード"],["げんきん","cash","現金"],["ペイペイ","PayPay","PayPay"],["これ","this (show your card or phone)","これ"]],
   lost: [["さいふ","wallet","財布"],["パスポート","passport","パスポート"],["スマホ","phone","スマホ"],["かばん","bag","かばん"]],
   body: [["おなか","My stomach","お腹"],["あたま","My head","頭"],["のど","My throat","のど"],["あし","My leg or foot","足"],["ここ","Here (point to it)","ここ"]],
   drink: [["ホット コーヒー","hot coffee","ホットコーヒー"],["アイス コーヒー","iced coffee","アイスコーヒー"],["カフェラテ","caffe latte","カフェラテ"],["こうちゃ","black tea","紅茶"],["おみず","water","お水"]],
   size: [["エス","Small","S"],["エム","Medium","M"],["エル","Large","L"]],
-  stay: [["みっか","Three days","三日"],["いつか","Five days","五日"],["いっしゅうかん","One week","一週間"],["とおか","Ten days","十日"],["にしゅうかん","Two weeks","二週間"],["さんしゅうかん","Three weeks","三週間"],["いっかげつ","One month","一か月"]],
+  stay: [["ふつか","Two days","二日"],["みっか","Three days","三日"],["よっか","Four days","四日"],["いつか","Five days","五日"],["むいか","Six days","六日"],["いっしゅうかん","One week","一週間"],["とおか","Ten days","十日"],["にしゅうかん","Two weeks","二週間"],["さんしゅうかん","Three weeks","三週間"],["いっかげつ","One month","一か月"],["にかげつ","Two months","二か月"],["さんかげつ","Three months","三か月"]],
   airspot: [["でんしゃ の のりば","the train station","電車の乗り場"],["バスのりば","the bus stop","バス乗り場"],["タクシーのりば","the taxi rank","タクシー乗り場"],["りょうがえじょ","the money exchange","両替所"],["エーティーエム","an ATM","ATM"]],
   sheets: [["いちまい","one","一枚"],["にまい","two","二枚"],["さんまい","three","三枚"],["よんまい","four","四枚"]],
   med: [["いたみどめ","painkillers","痛み止め"],["かぜぐすり","cold medicine","風邪薬"],["いぐすり","stomach medicine","胃薬"],["ばんそうこう","sticking plasters","絆創膏"]],
-  country: [["オーストラリア","Australia","オーストラリア"],["ニュージーランド","New Zealand","ニュージーランド"],["アメリカ","the USA","アメリカ"],["カナダ","Canada","カナダ"],["イギリス","the UK","イギリス"],["アイルランド","Ireland","アイルランド"],["インド","India","インド"],["シンガポール","Singapore","シンガポール"],["フィリピン","the Philippines","フィリピン"],["ドイツ","Germany","ドイツ"],["フランス","France","フランス"]],
+  country: [["オーストラリア","Australia","オーストラリア"],["ニュージーランド","New Zealand","ニュージーランド"],["アメリカ","the USA","アメリカ"],["カナダ","Canada","カナダ"],["イギリス","the UK","イギリス"],["アイルランド","Ireland","アイルランド"],["インド","India","インド"],["シンガポール","Singapore","シンガポール"],["フィリピン","the Philippines","フィリピン"],["ドイツ","Germany","ドイツ"],["フランス","France","フランス"],["イタリア","Italy","イタリア"],["スペイン","Spain","スペイン"],["オランダ","the Netherlands","オランダ"],["スウェーデン","Sweden","スウェーデン"],["ちゅうごく","China","中国"],["かんこく","South Korea","韓国"],["たいわん","Taiwan","台湾"],["タイ","Thailand","タイ"],["ベトナム","Vietnam","ベトナム"],["マレーシア","Malaysia","マレーシア"],["インドネシア","Indonesia","インドネシア"],["ブラジル","Brazil","ブラジル"],["メキシコ","Mexico","メキシコ"],["みなみ アフリカ","South Africa","南アフリカ"]],
   gear: [["ゴープロ","a GoPro","GoPro"],["この カメラ","this camera","このカメラ"],["じどりぼう","a selfie stick","自撮り棒"],["さんきゃく","a tripod","三脚"]],
   web: [["ユーチューブ","YouTube","YouTube"],["インスタ","Instagram","インスタ"],["ティックトック","TikTok","TikTok"],["ネット","the internet","ネット"]],
   alc: [["なまビール","draft beer","生ビール"],["ハイボール","whisky highball","ハイボール"],["レモン サワー","lemon sour","レモンサワー"],["にほんしゅ","sake","日本酒"],["うめしゅ","plum wine","梅酒"],["ウーロンちゃ","oolong tea (no alcohol)","ウーロン茶"],["コーラ","cola (no alcohol)","コーラ"]],
   snack: [["やきとり","grilled chicken skewers","焼き鳥"],["からあげ","fried chicken","唐揚げ"],["えだまめ","edamame beans","枝豆"],["ギョーザ","gyoza dumplings","餃子"],["さしみ の もりあわせ","mixed sashimi","刺身の盛り合わせ"],["ポテト サラダ","potato salad","ポテトサラダ"],["おにぎり","rice ball","おにぎり"]],
   icard: [["スイカ","a Suica","Suica"],["パスモ","a PASMO","PASMO"],["イコカ","an ICOCA","ICOCA"]],
+  purpose: [["かんこう","Sightseeing","観光"],["ともだち に あう ため","To see friends","友達に会うため"],["かぞく に あう ため","To see family","家族に会うため"],["しごと","Work","仕事"],["りゅうがく","Study","留学"],["のりつぎ","Changing flights","乗り継ぎ"]],
+  staying: [["ホテル","A hotel","ホテル"],["ホステル","A hostel","ホステル"],["りょかん","A traditional inn","旅館"],["ともだち の いえ","A friend's house","友達の家"],["かぞく の いえ","A family member's house","家族の家"],["ここ","Here (show your booking)","ここ"]],
+  since: [["きょう","today","今日"],["きのう","yesterday","昨日"],["おととい","the day before yesterday","おととい"],["みっか まえ","three days ago","三日前"],["いっしゅうかん まえ","a week ago","一週間前"]],
   bigsmall: [["おおきい","bigger","大きい"],["ちいさい","smaller","小さい"]]
 };
 
@@ -65,6 +68,8 @@ const PLACES = [
   {id:"b5",en:"Once more, please",parts:"もう=more|いちど=one time|おねがいします=please",jp:"もう一度お願いします。"},
   {id:"b6",en:"Slowly, please",parts:"ゆっくり=slowly|おねがいします=please",jp:"ゆっくりお願いします。"},
   {id:"b7",en:"Sorry, I don't understand",parts:"すみません=sorry|わかりません=don't understand",jp:"すみません、わかりません。"},
+  {id:"b12",en:"One moment, please",parts:"ちょっと=a little|まって=wait|ください=please",jp:"ちょっと待ってください。",note:"Buys you time to think or type."},
+  {id:"b13",en:"Please look at this",parts:"これ=this|を=(object)|みて=look|ください=please",jp:"これを見てください。",note:"Type what you want to say into a translator app, then say this and show the screen."},
   {id:"b8",en:"I understand a little Japanese",parts:"にほんご=Japanese|が=(subject)|すこし=a little|わかります=understand",jp:"日本語が少しわかります。"},
   {id:"b9",en:"Is English okay?",parts:"えいご=English|は=(topic)|だいじょうぶ=okay|ですか=is it?",jp:"英語は大丈夫ですか？",note:"Try Japanese first, then this. People relax when you ask instead of just starting in English."},
   ]},
@@ -114,7 +119,7 @@ const PLACES = [
   {id:"dh1",hear:1,en:"Turn right, please",parts:"みぎ=right|に=to|まがって=turn|ください=please",jp:"右に曲がってください。",reply:[["みぎ です ね。ありがとう ございます","Right, yes? Thank you","右ですね。ありがとうございます。"]]},
   {id:"dh2",hear:1,en:"Go straight, please",parts:"まっすぐ=straight|いって=go|ください=please",jp:"まっすぐ行ってください。",reply:[["まっすぐ です ね。ありがとう ございます","Straight, yes? Thank you","まっすぐですね。ありがとうございます。"]]},
   {id:"dh3",hear:1,en:"Turn left, please",parts:"ひだり=left|に=to|まがって=turn|ください=please",jp:"左に曲がってください。",reply:[["ひだり です ね。ありがとう ございます","Left, yes? Thank you","左ですね。ありがとうございます。"]]},
-  {id:"dh4",hear:1,en:"It's right over there",parts:"すぐ=right / just|そこ=there|です=it is",jp:"すぐそこです。"}
+  {id:"dh4",hear:1,en:"It's right over there",parts:"すぐ=right / just|そこ=there|です=it is",jp:"すぐそこです。",reply:[["ありがとう ございます", "Thank you", "ありがとうございます。"]]}
  ]},
  {id:"restaurant", kana:"レストラン", en:"Restaurant", sub:"Ordering, what you like, paying", color:"#f2555b",
   tips:["To call staff, say sumimasen clearly. It isn't rude. Some places have a button on the table or a tablet instead.","No tipping. Often you take the bill to the till by the door and pay there."],
@@ -135,9 +140,9 @@ const PLACES = [
   {id:"r14",en:"Said to staff as you leave (thanks for the meal)",parts:"ごちそうさま=thanks for the meal|でした=(polite, past)",jp:"ごちそうさまでした。",note:"Staff love hearing this. Say it at the till or at the door."},
   {id:"r15",en:"It's delicious",parts:"とても=very|おいしい=delicious|です=(polite)",jp:"とてもおいしいです。"},
   {id:"r16",en:"I have a reservation",parts:"よやく=reservation|して=doing|います=(ongoing)",jp:"予約しています。",note:"Then say your name plus desu."},
-  {id:"rh1",hear:1,en:"How many people?",parts:"なんめい=how many people|さま=(polite)|ですか=is it?",jp:"何名様ですか？",reply:[["ふたり です","Two people","二人です。"]]},
-  {id:"rh2",hear:1,en:"Have you decided your order?",parts:"ごちゅうもん=order (polite)|は=(topic)|おきまり=decided (polite)|ですか=is it?",jp:"ご注文はお決まりですか？",reply:[["これ を ください","This, please","これをください。"],["もう すこし まって ください","A little more time, please","もう少し待ってください。"]]},
-  {id:"rh3",hear:1,en:"And to drink?",parts:"おのみもの=drink (polite)|は=what about?",jp:"お飲み物は？",reply:[["おみず を ください","Water, please","お水をください。"]]},
+  {id:"rh1",hear:1,en:"How many people?",parts:"なんめい=how many people|さま=(polite)|ですか=is it?",jp:"何名様ですか？",reply:[["{people} です", "{people}", "{people}です。"]]},
+  {id:"rh2",hear:1,en:"Have you decided your order?",parts:"ごちゅうもん=order (polite)|は=(topic)|おきまり=decided (polite)|ですか=is it?",jp:"ご注文はお決まりですか？",reply:[["{item} を ください", "{item}, please", "{item}をください。"], ["おすすめ は なん ですか", "What do you recommend?", "おすすめは何ですか？"], ["もう すこし まって ください", "A little more time, please", "もう少し待ってください。"]]},
+  {id:"rh3",hear:1,en:"And to drink?",parts:"おのみもの=drink (polite)|は=what about?",jp:"お飲み物は？",reply:[["{item} を ください", "{item}, please", "{item}をください。"], ["だいじょうぶ です", "Nothing, thanks", "大丈夫です。"]]},
   {id:"rh4",hear:1,en:"Are you paying together?",parts:"おかいけい=bill|は=(topic)|ごいっしょ=together (polite)|ですか=is it?",jp:"お会計はご一緒ですか？",reply:[["いっしょ で おねがいします","Together, please","一緒でお願いします。"],["べつべつ で おねがいします","Separately, please","別々でお願いします。"]]},
   {id:"rh5",hear:1,en:"Please wait a moment",parts:"しょうしょう=a moment (very polite)|おまち=waiting (polite)|ください=please",jp:"少々お待ちください。",reply:[["はい","Okay","はい。"]]}
  ]},
@@ -161,8 +166,8 @@ const PLACES = [
   {id:"i15",en:"Said to staff as you leave (thanks for the meal)",parts:"ごちそうさま=thanks for the meal|でした=(polite, past)",jp:"ごちそうさまでした。"},
   {id:"ih1",hear:1,en:"How many people?",parts:"なんめい=how many people|さま=(polite)|ですか=is it?",jp:"何名様ですか？",reply:[["{people} です","{people}","{people}です。"]]},
   {id:"ih2",hear:1,en:"Sorry, we're full",parts:"もうしわけ ありません=very sorry|まんせき=full|です=it is",jp:"申し訳ありません、満席です。",reply:[["わかりました。ありがとう ございます","I understand. Thank you","分かりました。ありがとうございます。"]]},
-  {id:"ih3",hear:1,en:"Is the counter okay?",parts:"カウンター=counter seats|でも=even|よろしい=okay (polite)|ですか=is it?",jp:"カウンターでもよろしいですか？",reply:[["はい、だいじょうぶ です","Yes, that's fine","はい、大丈夫です。"]]},
-  {id:"ih4",hear:1,en:"What would you like to drink first?",parts:"さき=first|に=(when)|おのみもの=drinks (polite)|は=what about?",jp:"先にお飲み物は？",reply:[["{alc} を {count} ください","{alc}, {count} please","{alc}を{count}ください。"]],note:"Drinks are nearly always asked about first. Listen for nomimono."},
+  {id:"ih3",hear:1,en:"Is the counter okay?",parts:"カウンター=counter seats|でも=even|よろしい=okay (polite)|ですか=is it?",jp:"カウンターでもよろしいですか？",reply:[["はい、だいじょうぶ です", "Yes, that's fine", "はい、大丈夫です。"], ["テーブル が いい です", "I'd prefer a table", "テーブルがいいです。"]]},
+  {id:"ih4",hear:1,en:"What would you like to drink first?",parts:"さき=first|に=(when)|おのみもの=drinks (polite)|は=what about?",jp:"先にお飲み物は？",reply:[["{alc} を {count} ください", "{alc}, {count} please", "{alc}を{count}ください。"], ["もう すこし まって ください", "A little more time, please", "もう少し待ってください。"]],note:"Drinks are nearly always asked about first. Listen for nomimono."},
   {id:"ih5",hear:1,en:"It's last orders",parts:"ラスト オーダー=last order|です=it is",jp:"ラストオーダーです。",reply:[["だいじょうぶ です","I'm fine, thanks","大丈夫です。"],["おかわり を おねがいします","Same again, please","おかわりをお願いします。"]]},
   {id:"ih6",hear:1,en:"There's a two-hour limit",parts:"にじかん=two hours|せい=system|です=it is",jp:"二時間制です。",reply:[["はい、わかりました","Okay, understood","はい、分かりました。"]],note:"Common on busy nights and with all-you-can-drink."}
  ]},
@@ -179,21 +184,24 @@ const PLACES = [
   {id:"k8",en:"May I use the toilet?",parts:"トイレ=toilet|を=(object)|かりても=borrowing|いい=okay|ですか=is it?",jp:"トイレを借りてもいいですか？",note:"Many stores have a toilet but it's polite to ask first."},
   {id:"kh1",hear:1,en:"Do you need a bag?",parts:"ふくろ=bag|は=(topic)|ごりよう=use (polite)|ですか=is it?",jp:"袋はご利用ですか？",reply:[["おねがいします","Yes please","お願いします。"],["だいじょうぶ です","No thanks","大丈夫です。"]],note:"The wording changes by store. If you hear fukuro, it's the bag question."},
   {id:"kh2",hear:1,en:"Shall I heat this up?",parts:"あたためますか=shall (I) heat it?",jp:"温めますか？",reply:[["おねがいします","Yes please","お願いします。"],["だいじょうぶ です","No thanks","大丈夫です。"]]},
-  {id:"kh3",hear:1,en:"Do you have a point card?",parts:"ポイント カード=point card|は=(topic)|おもち=have (polite)|ですか=is it?",jp:"ポイントカードはお持ちですか？",reply:[["もって いません","I don't have one","持っていません。"]]},
+  {id:"kh3",hear:1,en:"Do you have a point card?",parts:"ポイント カード=point card|は=(topic)|おもち=have (polite)|ですか=is it?",jp:"ポイントカードはお持ちですか？",reply:[["もって いません", "I don't have one", "持っていません。"], ["はい、あります", "Yes, I have one", "はい、あります。"]]},
   {id:"kh4",hear:1,en:"Would you like chopsticks?",parts:"おはし=chopsticks|は=(topic)|おつけ=add (polite)|しますか=shall (I) do?",jp:"お箸はお付けしますか？",reply:[["おねがいします","Yes please","お願いします。"],["だいじょうぶ です","No thanks","大丈夫です。"]]},
-  {id:"kh5",hear:1,en:"How would you like to pay?",parts:"おしはらい=payment (polite)|は=(topic)|どう=how|なさいますか=will you do? (very polite)",jp:"お支払いはどうなさいますか？",reply:[["カード で おねがいします","By card, please","カードでお願いします。"],["スイカ で おねがいします","By Suica, please","Suicaでお願いします。"]]},
+  {id:"kh5",hear:1,en:"How would you like to pay?",parts:"おしはらい=payment (polite)|は=(topic)|どう=how|なさいますか=will you do? (very polite)",jp:"お支払いはどうなさいますか？",reply:[["{pay} で おねがいします", "By {pay}, please", "{pay}でお願いします。"]]},
   {id:"kh6",hear:1,en:"Age check, please (for alcohol)",parts:"ねんれい=age|かくにん=check|を=(object)|おねがいします=please",jp:"年齢確認をお願いします。",reply:[["はい","Yes","はい。"]],note:"The till screen asks if you are 20 or over. Tap the はい (yes) button."}
  ]},
  {id:"airport", kana:"くうこう", en:"Airport", sub:"Immigration, bags, getting out", color:"#5aa9e6",
   tips:["Planning tax-free shopping? Ask for an entry stamp in your passport when you arrive, especially if you use the automatic gates.","A travel card (Suica, PASMO or ICOCA) pays for trains, buses and convenience stores."],
   list:[
-  {id:"a1",en:"Sightseeing (reason for your trip)",parts:"かんこう=sightseeing|です=it is",jp:"観光です。"},
+  {id:"a1",en:"{purpose} (reason for your trip)",parts:"{purpose}|です=it is",jp:"{purpose}です。"},
   {id:"a2",en:"{stay} (how long you're staying)",parts:"{stay}|です=it is",jp:"{stay}です。"},
   {id:"a3",en:"Where is {airspot}?",parts:"{airspot}|は=(topic)|どこ=where|ですか=is it?",jp:"{airspot}はどこですか？"},
   {id:"a4",en:"My bag hasn't come out",parts:"にもつ=luggage|が=(subject)|でて=coming out|きません=doesn't come",jp:"荷物が出てきません。"},
   {id:"a5",en:"A stamp in my passport, please",parts:"パスポート=passport|に=in|スタンプ=stamp|を=(object)|おねがいします=please",jp:"パスポートにスタンプをお願いします。"},
-  {id:"ah1",hear:1,en:"What is the purpose of your trip?",parts:"りょこう=trip|の=(links)|もくてき=purpose|は=(topic)|なん=what|ですか=is it?",jp:"旅行の目的は何ですか？",reply:[["かんこう です","Sightseeing","観光です。"]]},
-  {id:"ah2",hear:1,en:"How long are you staying?",parts:"どのくらい=how long|たいざい=stay|しますか=will you do?",jp:"どのくらい滞在しますか？",reply:[["いっしゅうかん です","One week","一週間です。"],["いっかげつ です","One month","一か月です。"]]}
+  {id:"ah1",hear:1,en:"What is the purpose of your trip?",parts:"りょこう=trip|の=(links)|もくてき=purpose|は=(topic)|なん=what|ですか=is it?",jp:"旅行の目的は何ですか？",reply:[["{purpose} です", "{purpose}", "{purpose}です。"]]},
+  {id:"ah2",hear:1,en:"How long are you staying?",parts:"どのくらい=how long|たいざい=stay|しますか=will you do?",jp:"どのくらい滞在しますか？",reply:[["{stay} です", "{stay}", "{stay}です。"]]},
+  {id:"ah3",hear:1,en:"Where are you staying?",parts:"どこ=where|に=at|とまりますか=will you stay?",jp:"どこに泊まりますか？",reply:[["{staying} です","{staying}","{staying}です。"]]},
+  {id:"ah4",hear:1,en:"Are you travelling alone?",parts:"ひとり=alone|ですか=is it?",jp:"一人ですか？",reply:[["はい、ひとり です","Yes, I'm alone","はい、一人です。"],["ともだち と いっしょ です","I'm with friends","友達と一緒です。"],["かぞく と いっしょ です","I'm with family","家族と一緒です。"]]},
+  {id:"ah5",hear:1,en:"Do you have anything to declare?",parts:"しんこく=declaration|する=to do|もの=thing|は=(topic)|ありますか=is there?",jp:"申告するものはありますか？",reply:[["いいえ、ありません","No, nothing","いいえ、ありません。"],["はい、あります","Yes, I do","はい、あります。"]]}
  ]},
  {id:"taxi", kana:"タクシー", en:"Taxi driver", sub:"Where to go, cost, stopping", color:"#f2c500", group:"people",
   tips:["The back door opens and closes by itself. Leave it alone.","Have your destination ready on your phone to show the driver. No tipping."],
@@ -206,8 +214,8 @@ const PLACES = [
   {id:"t5",en:"About how many minutes will it take?",parts:"なんぷん=how many minutes|ぐらい=about|かかりますか=will it take?",jp:"何分ぐらいかかりますか？"},
   {id:"t6",en:"Please open the boot (trunk)",parts:"トランク=boot / trunk|を=(object)|あけて=open|ください=please",jp:"トランクを開けてください。"},
   {id:"t7",en:"Can I use a card?",parts:"カード=card|は=(topic)|つかえますか=can (I) use?",jp:"カードは使えますか？"},
-  {id:"th1",hear:1,en:"Where to?",parts:"どちら=where (polite)|まで=as far as|ですか=is it?",jp:"どちらまでですか？",reply:[["ここ まで おねがいします","To here, please (show your map)","ここまでお願いします。"]]},
-  {id:"th2",hear:1,en:"Is around here okay?",parts:"この へん=around here|で=at|よろしい=okay (polite)|ですか=is it?",jp:"この辺でよろしいですか？",reply:[["はい、ここ で おねがいします","Yes, here please","はい、ここでお願いします。"]]}
+  {id:"th1",hear:1,en:"Where to?",parts:"どちら=where (polite)|まで=as far as|ですか=is it?",jp:"どちらまでですか？",reply:[["{place} まで おねがいします", "To {place}, please", "{place}までお願いします。"], ["{sight} まで おねがいします", "To {sight}, please", "{sight}までお願いします。"], ["ここ まで おねがいします", "To here, please (show your map)", "ここまでお願いします。"]]},
+  {id:"th2",hear:1,en:"Is around here okay?",parts:"この へん=around here|で=at|よろしい=okay (polite)|ですか=is it?",jp:"この辺でよろしいですか？",reply:[["はい、ここ で おねがいします", "Yes, here please", "はい、ここでお願いします。"], ["もう すこし さき で おねがいします", "A little further, please", "もう少し先でお願いします。"]]}
  ]},
  {id:"cafe", kana:"カフェ", en:"Cafe", sub:"Drinks, sizes, takeaway", color:"#b9834a",
   tips:["In many cafes you order and pay at the counter first. People often put something on a table to save it before ordering.","Look for a tray return shelf when you finish."],
@@ -219,7 +227,7 @@ const PLACES = [
   {id:"c5",en:"Is this seat free?",parts:"この=this|せき=seat|は=(topic)|あいて=open|いますか=is it?",jp:"この席は空いていますか？"},
   {id:"c6",en:"Do you have Wi-Fi?",parts:"ワイファイ=Wi-Fi|は=(topic)|ありますか=is there?",jp:"Wi-Fiはありますか？"},
   {id:"ch1",hear:1,en:"Is it to have here?",parts:"てんない=inside the shop|で=in|おめしあがり=eat or drink (very polite)|ですか=is it?",jp:"店内でお召し上がりですか？",reply:[["はい、てんない で おねがいします","Yes, here please","はい、店内でお願いします。"],["もちかえり で おねがいします","Takeaway, please","持ち帰りでお願いします。"]]},
-  {id:"ch2",hear:1,en:"What size would you like?",parts:"サイズ=size|は=(topic)|どう=how|なさいますか=will you do? (very polite)",jp:"サイズはどうなさいますか？",reply:[["エム で おねがいします","Medium, please","Mでお願いします。"]]}
+  {id:"ch2",hear:1,en:"What size would you like?",parts:"サイズ=size|は=(topic)|どう=how|なさいますか=will you do? (very polite)",jp:"サイズはどうなさいますか？",reply:[["{size} サイズ で おねがいします", "{size}, please", "{size}サイズでお願いします。"]]}
  ]},
  {id:"hotel", kana:"ホテル", en:"Hotel", sub:"Check-in, bags, room problems", color:"#8f76d6",
   tips:["Staff will ask for your passport at check-in.","Take your shoes off wherever the floor steps up, and at any traditional inn."],
@@ -247,7 +255,7 @@ const PLACES = [
   {id:"p6",en:"Do you have another colour?",parts:"ほか=other|の=(links)|いろ=colour|は=(topic)|ありますか=is there?",jp:"他の色はありますか？"},
   {id:"p7",en:"Can I use a card?",parts:"カード=card|は=(topic)|つかえますか=can (I) use?",jp:"カードは使えますか？"},
   {id:"p8",en:"Can I buy this tax-free?",parts:"めんぜい=tax-free|は=(topic)|できますか=can (you) do it?",jp:"免税はできますか？",note:"Carry your passport when you shop."},
-  {id:"ph1",hear:1,en:"Are you looking for something?",parts:"なにか=something|おさがし=looking for (polite)|ですか=is it?",jp:"何かお探しですか？",reply:[["みて いる だけ です","I'm just looking","見ているだけです。"]]}
+  {id:"ph1",hear:1,en:"Are you looking for something?",parts:"なにか=something|おさがし=looking for (polite)|ですか=is it?",jp:"何かお探しですか？",reply:[["みて いる だけ です", "I'm just looking", "見ているだけです。"], ["これ は ありますか", "Do you have this? (show a photo)", "これはありますか？"]]}
  ]},
  {id:"sights", kana:"おてら", en:"Temples and sights", sub:"Tickets, photos, shrine manners", color:"#e8590c",
   tips:["At a shrine: bow twice, clap twice, make your wish, then bow once. At a temple: hands together quietly, no clapping.","If you see shoes lined up at an entrance, take yours off."],
@@ -288,8 +296,8 @@ const PLACES = [
   {id:"m4",en:"I feel sick",parts:"きぶん=feeling|が=(subject)|わるい=bad|です=(polite)",jp:"気分が悪いです。"},
   {id:"m5",en:"I'm allergic to some medicine",parts:"くすり=medicine|の=(links)|アレルギー=allergy|が=(subject)|あります=there is / have",jp:"薬のアレルギーがあります。",note:"Have the medicine's name written down to show them."},
   {id:"m6",en:"Is there a doctor who understands English?",parts:"えいご=English|が=(subject)|わかる=understands|せんせい=doctor|は=(topic)|いますか=is there?",jp:"英語が分かる先生はいますか？"},
-  {id:"mh1",hear:1,en:"Since when?",parts:"いつ=when|から=from|ですか=is it?",jp:"いつからですか？",reply:[["きょう から です","Since today","今日からです。"],["きのう から です","Since yesterday","昨日からです。"]]},
-  {id:"mh2",hear:1,en:"Take it three times a day",parts:"いちにち=one day|さんかい=three times|のんで=take / drink|ください=please",jp:"一日三回飲んでください。"}
+  {id:"mh1",hear:1,en:"Since when?",parts:"いつ=when|から=from|ですか=is it?",jp:"いつからですか？",reply:[["{since} から です", "Since {since}", "{since}からです。"]]},
+  {id:"mh2",hear:1,en:"Take it three times a day",parts:"いちにち=one day|さんかい=three times|のんで=take / drink|ください=please",jp:"一日三回飲んでください。",reply:[["わかりました", "I understand", "分かりました。"]]}
  ]},
  {id:"friends", kana:"ともだち", en:"Meeting new people", sub:"Introductions and small talk", color:"#f06595", group:"people",
   tips:["A small bow is the normal greeting. Wait and see before offering a handshake.","If someone praises your Japanese, being modest is the polite reply."],
@@ -302,7 +310,7 @@ const PLACES = [
   {id:"f6",en:"Shall we take a photo together?",parts:"いっしょに=together|しゃしん=photo|を=(object)|とりませんか=shall we take?",jp:"一緒に写真を撮りませんか？"},
   {id:"f7",en:"Cheers!",parts:"かんぱい=cheers",jp:"乾杯！"},
   {id:"f8",en:"I had a great time",parts:"とても=very|たのしかった=was fun|です=(polite)",jp:"とても楽しかったです。"},
-  {id:"fh1",hear:1,en:"Where are you from?",parts:"どこ=where|から=from|きましたか=did you come?",jp:"どこから来ましたか？",reply:[["アメリカ から きました","I'm from the USA (swap in your country above)","アメリカから来ました。"]]},
+  {id:"fh1",hear:1,en:"Where are you from?",parts:"どこ=where|から=from|きましたか=did you come?",jp:"どこから来ましたか？",reply:[["{country} から きました", "I'm from {country}", "{country}から来ました。"]]},
   {id:"fh2",hear:1,en:"Your Japanese is good!",parts:"にほんご=Japanese|が=(subject)|じょうず=good at|です=(polite)|ね=isn't it",jp:"日本語が上手ですね。",reply:[["いいえ、まだまだ です","No, I've a long way to go","いいえ、まだまだです。"]]}
  ]},
  {id:"help", kana:"たすけて", en:"Police and emergencies", sub:"Lost things, getting help", color:"#f0508a", group:"people",
