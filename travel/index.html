@@ -47,15 +47,20 @@ article h3{margin:0 0 8px;font-size:17px;line-height:1.35}
 .parts small{display:block;font-size:13px;color:var(--mute);line-height:1.3}
 .parts .pt b{color:var(--mute);font-weight:500}
 .parts .sl b{border-bottom:3px solid var(--c)}
+.hear{margin:18px 0;padding:0 16px 16px;border:3px solid var(--c);border-radius:10px}
+.tag{display:inline-block;margin:0 0 10px -16px;padding:4px 16px;background:var(--c);color:#111;font-weight:700;border-radius:0 0 10px 0}
+.hear h3{font-size:22px}.hear .parts b{font-size:29px}
+.jump{width:100%;margin-top:18px;padding:10px 16px;border:3px solid var(--c);border-radius:10px;font-weight:700}
 .note{margin:10px 0 0;font-size:15px;color:var(--mute)}
 .acts{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
 .acts button,.acts select{height:44px;padding:0 14px;border-radius:8px;border:1.5px solid var(--line);background:var(--bg);font-size:15px;max-width:100%}
 .acts .play{background:var(--ink);color:var(--bg);border-color:var(--ink);font-weight:700}
-.ans{margin-top:12px;padding:10px 14px;background:var(--soft);border-radius:8px}
-.ans p{margin:0;font-size:14px;color:var(--mute)}
-.ans button{display:block;width:100%;text-align:left;padding:6px 0}
-.ans b{font-size:19px;display:block;line-height:1.35}
-.ans small{font-size:14px;color:var(--mute)}
+.ans{margin:14px 0 0;padding:14px 16px;background:var(--ink);color:var(--bg);border-radius:8px}
+.ans p{margin:0 0 4px;font-size:15px;font-weight:700}
+.ans button{display:block;width:100%;text-align:left;padding:8px 0}
+.ans button+button{border-top:1px solid color-mix(in srgb,var(--bg) 35%,transparent)}
+.ans b{font-size:26px;display:block;line-height:1.25}
+.ans small{font-size:16px}
 dialog{border:0;padding:24px;width:100%;max-width:100%;height:100%;max-height:100%;background:#fdfdfb;color:#15181a}
 dialog[open]{display:flex;flex-direction:column;justify-content:center;gap:20px}
 dialog p{margin:0}
@@ -89,6 +94,7 @@ const $=i=>document.getElementById(i);
 const KEY="jptrip_v2";
 let S={romaji:true,slot:{}};
 try{Object.assign(S,JSON.parse(localStorage.getItem(KEY)||"{}"))}catch{}
+if(S.v!==3){S.slot={};S.v=3}  // the station list changed, so old choices no longer line up
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch{}};
 const ALL=Object.fromEntries(PLACES.flatMap(p=>p.list.map(x=>[x.id,{...x,place:p}])));
 const esc=s=>s.replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
@@ -138,14 +144,18 @@ function speak(t,rate=.9){
 
 // ---- phrase list ----
 function answers(x){
-  return x.reply?`<div class="ans"><p>You can answer</p>${x.reply.map(([k,e,j])=>`<button data-say="${esc(j)}"><b>${esc(S.romaji?sayRom(k):k)}</b><small>${S.romaji?`<span lang="ja">${esc(k)}</span> · `:""}${esc(e)}</small></button>`).join("")}</div>`:"";
+  return x.reply?`<div class="ans"><p>${x.reply.length>1?"You say back (pick one)":"You say back"}</p>${x.reply.map(a=>a.map((t,i)=>fill(t,i))).map(([k,e,j])=>`<button data-say="${esc(j)}"><b>${esc(S.romaji?sayRom(k):k)}</b><small>${S.romaji?`<span lang="ja">${esc(k)}</span> · `:""}${esc(e)}</small></button>`).join("")}</div>`:"";
+}
+function options(n){
+  const o=SLOTS[n].map((o,i)=>[o[3],`<option value="${i}"${i===(S.slot[n]||0)?" selected":""}>${esc(o[1])}</option>`]);
+  return o[0][0]?[...new Set(o.map(a=>a[0]))].map(g=>`<optgroup label="${g}">${o.filter(a=>a[0]===g).map(a=>a[1]).join("")}</optgroup>`).join(""):o.map(a=>a[1]).join("");
 }
 function acts(x,s,sel=true){
   return `<div class="acts"><button class="play" data-say="${esc(fill(x.jp,2,s))}">Play</button><button data-slow="${esc(fill(x.jp,2,s))}">Slow</button>`+
   (x.hear?"":`<button data-big="${x.id}">Show big</button>`)+
-  (sel?slotsOf(x).map(n=>`<select data-slot="${n}" id="sl-${x.id}-${n}" aria-label="Change word">${SLOTS[n].map((o,i)=>`<option value="${i}"${i===(S.slot[n]||0)?" selected":""}>${esc(o[1])}</option>`).join("")}</select>`).join(""):"")+`</div>`;
+  (sel?slotsOf(x).map(n=>`<select data-slot="${n}" id="sl-${x.id}-${n}" aria-label="Change word">${options(n)}</select>`).join(""):"")+`</div>`;
 }
-const item=x=>`<article><h3>${esc(fill(x.en,1))}</h3>${partsHTML(x)}${x.note?`<p class="note">${esc(x.note)}</p>`:""}${answers(x)}${acts(x)}</article>`;
+const item=x=>`<article${x.hear?` class="hear" style="--c:${ALL[x.id].place.color}"`:""}>${x.hear?`<p class="tag">They say</p>`:""}<h3>${esc(fill(x.en,1))}</h3>${partsHTML(x)}${x.note?`<p class="note">${esc(x.note)}</p>`:""}${answers(x)}${acts(x)}</article>`;
 let cur=null;
 function home(){
   const row=p=>`<a class="row" href="#${p.id}" style="--k:${p.color}"><b>${esc(p.en)}</b><small>${esc(p.sub||"")}</small></a>`;
@@ -165,8 +175,9 @@ function draw(){
   $("skana").textContent=p.kana+"  "+romaji(p.kana);$("sen").textContent=p.en;
   $("rom").textContent=S.romaji?"Hide romaji":"Show romaji";
   const say=p.list.filter(x=>!x.hear),hear=p.list.filter(x=>x.hear);
-  $("list").innerHTML=`<h2>You say</h2>`+say.map(item).join("")+(hear.length?`<h2>They might say</h2><p class="sub">You only need to recognise these.</p>`+hear.map(item).join(""):"")+`<h2>Good manners here</h2><ul class="tips">${p.tips.map(t=>`<li>${esc(t)}</li>`).join("")}</ul>`;
+  $("list").innerHTML=(hear.length?`<button class="jump" id="jump">What they'll say, and how to answer</button>`:"")+`<h2>You say</h2>${p.lead?`<p class="sub">${esc(p.lead)}</p>`:""}`+say.map(item).join("")+(hear.length?`<h2 id="hear">What they'll say to you</h2><p class="sub">Listen for the big words. Your answer is in the filled box. Tap it to hear it.</p>`+hear.map(item).join(""):"")+`<h2>Good manners here</h2><ul class="tips">${p.tips.map(t=>`<li>${esc(t)}</li>`).join("")}</ul>`;
 }
+document.addEventListener("click",e=>{if(e.target.id==="jump")$("hear").scrollIntoView()});
 const redraw=()=>cur?draw():search();
 
 document.addEventListener("click",e=>{
@@ -176,7 +187,7 @@ document.addEventListener("click",e=>{
   if(d.big){const x=ALL[d.big],j=fill(x.jp,2);$("bigjp").textContent=j;$("bigen").textContent=fill(x.en,1);$("bigplay").onclick=()=>speak(j);$("big").showModal()}
 });
 $("bigclose").onclick=()=>$("big").close();
-document.addEventListener("change",e=>{const n=e.target.dataset.slot;if(n){const y=scrollY,id=e.target.id;S.slot[n]=+e.target.value;save();redraw();scrollTo(0,y);$(id)?.focus({preventScroll:true})}});
+document.addEventListener("change",e=>{const n=e.target.dataset.slot;if(n){const y=scrollY,id=e.target.id;S.slot[n]=+e.target.value;if(n==="station")S.slot.place=S.slot.station;if(n==="place"&&SLOTS.station[S.slot.place])S.slot.station=S.slot.place;save();redraw();scrollTo(0,y);$(id)?.focus({preventScroll:true})}});
 $("q").oninput=search;
 $("rom").onclick=()=>{S.romaji=!S.romaji;save();redraw()};
 
